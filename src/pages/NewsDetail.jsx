@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Calendar, Tag, Trash2, Edit } from 'lucide-react'
+import ReactMarkdown from 'react-markdown'
 
 export function NewsDetail() {
   const { id } = useParams()
@@ -114,13 +115,9 @@ export function NewsDetail() {
         </p>
         
         <div className="prose prose-invert prose-lg max-w-none prose-headings:text-bytehub-green prose-a:text-bytehub-green hover:prose-a:text-white prose-img:rounded-xl">
-          {news.content ? (
-            news.content.split('\n').map((paragraph, index) => (
-              paragraph.trim() && <p key={index} className="mb-6 text-gray-300 leading-8">{paragraph}</p>
-            ))
-          ) : (
-            <p className="text-gray-300 leading-8">Sin contenido disponible.</p>
-          )}
+          <ReactMarkdown>
+            {news.content || 'Sin contenido disponible.'}
+          </ReactMarkdown>
         </div>
       </div>
     </article>
