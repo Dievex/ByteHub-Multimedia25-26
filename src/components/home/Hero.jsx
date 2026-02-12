@@ -8,7 +8,7 @@ export function Hero() {
           Tu portal al <span className="text-bytehub-green">Multiverso Gaming</span>
         </h1>
         <p className="mt-4 max-w-2xl mx-auto text-xl text-gray-400">
-          Las últimas noticias, reseñas y la mejor comunidad de jugadores. Comparte tus mejores jugadas con el mundo.
+          Las últimas noticias, reseñas y la mejor comunidad de jugadores.
         </p>
         <div className="mt-10 flex justify-center gap-4">
           <Link to="/upload" className="px-8 py-3 border border-transparent text-base font-bold rounded-md text-black bg-bytehub-green hover:bg-bytehub-accent md:py-4 md:text-lg transition-all shadow-[0_0_15px_rgba(57,255,20,0.5)] hover:shadow-[0_0_25px_rgba(57,255,20,0.7)]">
