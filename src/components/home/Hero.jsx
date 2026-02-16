@@ -1,24 +1,65 @@
-import { Link } from 'react-router-dom'
+import { Link } from "react-router-dom";
+import { ArrowRight, Zap } from "lucide-react";
 
 export function Hero() {
   return (
-    <section className="pt-32 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-      <div className="text-center">
-        <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight mb-6">
-          Tu portal al <span className="text-bytehub-green">Multiverso Gaming</span>
-        </h1>
-        <p className="mt-4 max-w-2xl mx-auto text-xl text-gray-400">
-          Las últimas noticias, reseñas y la mejor comunidad de jugadores.
-        </p>
-        <div className="mt-10 flex justify-center gap-4">
-          <Link to="/upload" className="px-8 py-3 border border-transparent text-base font-bold rounded-md text-black bg-bytehub-green hover:bg-bytehub-accent md:py-4 md:text-lg transition-all shadow-[0_0_15px_rgba(57,255,20,0.5)] hover:shadow-[0_0_25px_rgba(57,255,20,0.7)]">
-            Empezar a Crear
-          </Link>
-          <Link to="/news" className="px-8 py-3 border border-gray-700 text-base font-bold rounded-md text-white hover:bg-gray-800 md:py-4 md:text-lg transition-all">
-            Leer Noticias
-          </Link>
+    <section className="relative overflow-hidden animate-slide-up">
+      {/* Background image */}
+      <div className="relative h-[70vh] min-h-125 max-h-175">
+        <img
+          src="https://images.unsplash.com/photo-1604846887565-640d2f52d564?auto=format&fit=crop&q=80&w=1600"
+          alt="Gaming"
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-bg/80" />
+        <div className="absolute inset-0 bg-linear-to-t from-bg via-transparent to-bg/60" />
+        <div className="absolute inset-0 noise" />
+
+        {/* Content */}
+        <div className="absolute inset-0 flex items-end z-10">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pb-16">
+            {/* Badge */}
+            <div className="inline-flex items-center gap-2 text-xs font-medium text-accent border border-accent/30 bg-accent/5 px-3 py-1.5 rounded-full mb-6">
+              <Zap className="h-3 w-3" strokeWidth={3} />
+              Tu fuente de noticias gaming
+            </div>
+
+            {/* Headline — Instrument Serif for editorial feel */}
+            <h1 className="font-serif text-5xl sm:text-7xl lg:text-8xl text-text leading-[0.95] max-w-4xl mb-4">
+              Noticias y cultura
+              <br />
+              del mundo <span className="text-accent italic">gaming</span>
+            </h1>
+
+            <p className="mt-4 text-text-secondary text-base sm:text-lg max-w-xl leading-relaxed">
+              Análisis sin filtro. Noticias sin clickbait.
+              <span className="text-text-tertiary">
+                {" "}
+                Cultura gaming como debe ser.
+              </span>
+            </p>
+
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link
+                to="/upload"
+                className="group inline-flex items-center gap-2 text-sm font-medium text-white bg-accent hover:bg-accent-hover px-5 py-3 rounded-md no-underline transition-colors"
+              >
+                Empezar a Crear
+                <ArrowRight
+                  className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                  strokeWidth={2}
+                />
+              </Link>
+              <Link
+                to="/news"
+                className="inline-flex items-center gap-2 text-sm text-text-secondary hover:text-text border border-border hover:border-text-tertiary px-5 py-3 rounded-md no-underline transition-colors"
+              >
+                Leer Noticias
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
     </section>
-  )
+  );
 }

@@ -1,22 +1,43 @@
-import { Gamepad2 } from 'lucide-react'
+import { Link } from "react-router-dom";
+import { Terminal } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="bg-black border-t border-gray-900 py-12 mt-auto">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-6">
-        <div className="flex items-center gap-2">
-          <Gamepad2 className="h-6 w-6 text-gray-600" />
-          <span className="text-xl font-bold text-gray-600">ByteHub</span>
-        </div>
-        <p className="text-gray-600 text-sm">
-          © 2026 ByteHub. Todos los derechos reservados.
-        </p>
-        <div className="flex gap-6">
-          <a href="#" className="text-gray-600 hover:text-bytehub-green transition-colors">Twitter</a>
-          <a href="#" className="text-gray-600 hover:text-bytehub-green transition-colors">Instagram</a>
-          <a href="#" className="text-gray-600 hover:text-bytehub-green transition-colors">Discord</a>
+    <footer className="border-t border-border mt-auto">
+      <div className="glow-line" />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+          {/* Brand */}
+          <div className="flex items-center gap-2.5">
+            <div className="w-7 h-7 bg-accent/10 border border-accent/30 rounded-md flex items-center justify-center">
+              <Terminal className="h-3.5 w-3.5 text-accent" strokeWidth={2.5} />
+            </div>
+            <span className="text-sm font-semibold text-text">ByteHub</span>
+          </div>
+
+          {/* Nav links */}
+          <div className="flex items-center gap-6">
+            <Link
+              to="/"
+              className="text-sm text-text-tertiary hover:text-text no-underline transition-colors"
+            >
+              Inicio
+            </Link>
+            <Link
+              to="/news"
+              className="text-sm text-text-tertiary hover:text-text no-underline transition-colors"
+            >
+              Noticias
+            </Link>
+          </div>
+
+          {/* Credit */}
+          <p className="text-sm text-text-tertiary">
+            Proyecto Multimedia 25-26 · © 2026
+          </p>
         </div>
       </div>
     </footer>
-  )
+  );
 }

@@ -1,99 +1,105 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Lock } from 'lucide-react'
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Terminal } from "lucide-react";
 
 export function Login() {
-  const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
-  const navigate = useNavigate()
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
-    setError('')
+    e.preventDefault();
+    setError("");
 
     try {
-      const response = await fetch('http://localhost:3000/api/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+      const response = await fetch("http://localhost:3000/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),
-      })
+      });
 
-      const data = await response.json()
+      const data = await response.json();
 
       if (response.ok) {
-        localStorage.setItem('userInfo', JSON.stringify(data))
-        navigate('/upload')
-        window.location.reload() // Force reload to update navbar state
+        localStorage.setItem("userInfo", JSON.stringify(data));
+        navigate("/upload");
+        window.location.reload();
       } else {
-        setError(data.message || 'Error al iniciar sesión')
+        setError(data.message || "Error al iniciar sesión");
       }
-    } catch (err) {
-      setError('Error de conexión')
+    } catch {
+      setError("Error de conexión");
     }
-  }
+  };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-bytehub-dark py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8 bg-bytehub-gray p-8 rounded-xl border border-gray-800">
-        <div className="text-center">
-          <div className="mx-auto h-12 w-12 bg-bytehub-green/10 rounded-full flex items-center justify-center">
-            <Lock className="h-6 w-6 text-bytehub-green" />
-          </div>
-          <h2 className="mt-6 text-3xl font-extrabold text-white">
-            Iniciar Sesión
-          </h2>
-          <p className="mt-2 text-sm text-gray-400">
-            Acceso exclusivo para administradores
-          </p>
-        </div>
-        <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
-          {error && (
-            <div className="bg-red-500/10 border border-red-500 text-red-500 text-sm p-3 rounded">
-              {error}
+    <div className="min-h-[80vh] flex items-center justify-center px-4 animate-slide-up">
+      <div className="w-full max-w-sm">
+        <div className="bg-surface border border-border rounded-xl p-8">
+          {/* Header */}
+          <div className="text-center mb-8">
+            <div className="w-12 h-12 bg-accent/10 border border-accent/30 rounded-lg flex items-center justify-center mx-auto mb-4">
+              <Terminal className="h-6 w-6 text-accent" strokeWidth={2} />
             </div>
-          )}
-          <div className="rounded-md shadow-sm -space-y-px">
+            <h1 className="text-xl font-semibold text-text">Iniciar Sesión</h1>
+            <p className="text-sm text-text-tertiary mt-1">
+              Panel de administración
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {error && (
+              <div className="bg-danger-subtle border border-danger/20 text-red-400 text-sm px-4 py-3 rounded-lg">
+                {error}
+              </div>
+            )}
+
             <div>
-              <label htmlFor="username" className="sr-only">Usuario</label>
+              <label
+                htmlFor="username"
+                className="block text-sm font-medium text-text-secondary mb-1.5"
+              >
+                Usuario
+              </label>
               <input
                 id="username"
-                name="username"
                 type="text"
                 required
-                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-700 placeholder-gray-500 text-white bg-gray-900 rounded-t-md focus:outline-none focus:ring-bytehub-green focus:border-bytehub-green focus:z-10 sm:text-sm"
-                placeholder="Usuario"
+                className="w-full px-3 py-2.5 text-sm bg-bg border border-border rounded-md text-text placeholder-text-tertiary focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent/40 transition-colors"
+                placeholder="Tu usuario"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
               />
             </div>
+
             <div>
-              <label htmlFor="password" className="sr-only">Contraseña</label>
+              <label
+                htmlFor="password"
+                className="block text-sm font-medium text-text-secondary mb-1.5"
+              >
+                Contraseña
+              </label>
               <input
                 id="password"
-                name="password"
                 type="password"
                 required
-                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-700 placeholder-gray-500 text-white bg-gray-900 rounded-b-md focus:outline-none focus:ring-bytehub-green focus:border-bytehub-green focus:z-10 sm:text-sm"
-                placeholder="Contraseña"
+                className="w-full px-3 py-2.5 text-sm bg-bg border border-border rounded-md text-text placeholder-text-tertiary focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent/40 transition-colors"
+                placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
             </div>
-          </div>
 
-          <div>
             <button
               type="submit"
-              className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-black bg-bytehub-green hover:bg-bytehub-accent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-bytehub-green transition-colors"
+              className="w-full py-2.5 text-sm font-medium text-white bg-accent hover:bg-accent-hover rounded-md transition-colors cursor-pointer border-none"
             >
               Entrar
             </button>
-          </div>
-        </form>
+          </form>
+        </div>
       </div>
     </div>
-  )
+  );
 }
