@@ -2,6 +2,12 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 
 export function NewsCard({ news }) {
+  const broken =
+    news.image?.startsWith("http://localhost") ||
+    news.image?.includes("/uploads/");
+  const imageSrc = broken
+    ? "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&q=80&w=800"
+    : news.image;
   return (
     <Link
       to={`/news/${news._id || news.id}`}
@@ -10,7 +16,7 @@ export function NewsCard({ news }) {
       {/* Image */}
       <div className="relative overflow-hidden" style={{ aspectRatio: "16/9" }}>
         <img
-          src={news.image}
+          src={imageSrc}
           alt={news.title}
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
         />

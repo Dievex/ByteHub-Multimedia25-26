@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, Trash2, Edit, Calendar, Tag } from "lucide-react";
 import ReactMarkdown from "react-markdown";
+import { API_URL } from "../config";
 
 export function NewsDetail() {
   const { id } = useParams();
@@ -14,7 +15,7 @@ export function NewsDetail() {
   const isAdmin = userInfo?.isAdmin;
 
   useEffect(() => {
-    fetch(`http://localhost:3000/api/news/${id}`)
+    fetch(`${API_URL}/api/news/${id}`)
       .then((res) => {
         if (!res.ok) throw new Error("Noticia no encontrada");
         return res.json();
@@ -32,7 +33,7 @@ export function NewsDetail() {
   const handleDelete = async () => {
     if (window.confirm("¿Estás seguro de que quieres eliminar esta noticia?")) {
       try {
-        const response = await fetch(`http://localhost:3000/api/news/${id}`, {
+        const response = await fetch(`${API_URL}/api/news/${id}`, {
           method: "DELETE",
           headers: { Authorization: `Bearer ${userInfo.token}` },
         });
@@ -72,11 +73,21 @@ export function NewsDetail() {
     <article className="animate-fade-in">
       {/* Hero Image */}
       <div className="w-full h-[50vh] max-h-[450px] relative">
+        {(() => {
+          const broken =
+            news.image?.startsWith("http://localhost") ||
+            news.image?.includes("/uploads/");
+          const heroImage = broken
+            ? "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&q=80&w=1200"
+            : news.image;
+          return (
         <img
-          src={news.image}
+          src={heroImage}
           alt={news.title}
           className="w-full h-full object-cover"
         />
+          );
+        })()}
         <div className="absolute inset-0 bg-bg/70" />
         <div className="absolute inset-0 bg-linear-to-t from-bg via-transparent to-bg/40" />
         <div className="absolute inset-0 noise" />

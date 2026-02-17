@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Upload, X, Save, ArrowLeft } from "lucide-react";
 import { useNavigate, useParams, Link } from "react-router-dom";
+import { API_URL } from "../config";
 
 export function EditNews() {
   const { id } = useParams();
@@ -21,7 +22,7 @@ export function EditNews() {
     const userInfo = JSON.parse(localStorage.getItem("userInfo") || "null");
     if (!userInfo || !userInfo.isAdmin) navigate("/login");
 
-    fetch(`http://localhost:3000/api/news/${id}`)
+    fetch(`${API_URL}/api/news/${id}`)
       .then((res) => {
         if (!res.ok) throw new Error("Error fetching news");
         return res.json();
@@ -86,7 +87,7 @@ export function EditNews() {
     const userInfo = JSON.parse(localStorage.getItem("userInfo"));
 
     try {
-      const response = await fetch(`http://localhost:3000/api/news/${id}`, {
+      const response = await fetch(`${API_URL}/api/news/${id}`, {
         method: "PUT",
         headers: { Authorization: `Bearer ${userInfo.token}` },
         body: data,
@@ -172,7 +173,12 @@ export function EditNews() {
             <div className="flex flex-col items-center gap-3 pointer-events-none p-6 w-full">
               {currentImage && (
                 <img
-                  src={currentImage}
+                  src={
+                    currentImage?.startsWith("http://localhost") ||
+                    currentImage?.includes("/uploads/")
+                      ? "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&q=80&w=800"
+                      : currentImage
+                  }
                   alt="Current"
                   className="max-h-36 rounded-lg object-contain opacity-40 mb-2"
                 />

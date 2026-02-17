@@ -140,7 +140,8 @@ app.post('/api/news', protect, admin, upload.single('image'), async (req, res) =
       content,
       category,
       date: new Date().toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' }),
-      image: result.secure_url
+    image: result.secure_url,
+    imagePublicId: result.public_id
     });
 
     const createdNews = await news.save();
@@ -156,18 +157,8 @@ app.delete('/api/news/:id', protect, admin, async (req, res) => {
     const news = await News.findById(req.params.id);
     if (!news) return res.status(404).json({ message: 'Noticia no encontrada' });
 
-    if (news.image && news.image.includes('res.cloudinary.com')) {
-      const afterUpload = news.image.split('/upload/')[1] || '';
-      const segs = afterUpload.split('/');
-      if (segs[0]?.startsWith('v')) segs.shift();
-      const last = segs.pop() || '';
-      const base = last.replace(/\.[^/.]+$/, '');
-      const publicId = [...segs, base].join('/');
-      if (publicId) {
-        try {
-          await cloudinary.uploader.destroy(publicId);
-        } catch {}
-      }
+    if (news.imagePublicId) {
+      try { await cloudinary.uploader.destroy(news.imagePublicId); } catch {}
     }
 
     await News.deleteOne({ _id: req.params.id });
@@ -197,7 +188,12 @@ app.put('/api/news/:id', protect, admin, upload.single('image'), async (req, res
         );
         stream.end(req.file.buffer);
       });
+      // delete old image if present
+      if (news.imagePublicId) {
+        try { await cloudinary.uploader.destroy(news.imagePublicId); } catch {}
+      }
       news.image = result.secure_url;
+      news.imagePublicId = result.public_id;
     }
 
     const updatedNews = await news.save();
@@ -228,6 +224,7 @@ app.post('/api/upload', protect, admin, upload.array('files'), async (req, res) 
     const mediaFiles = uploads.map((u, i) => ({
       filename: req.files[i].originalname,
       path: u.secure_url,
+      publicId: u.public_id,
       originalName: req.files[i].originalname,
       size: req.files[i].size,
       mimetype: req.files[i].mimetype

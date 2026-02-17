@@ -9,6 +9,9 @@ const mediaSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  publicId: {
+    type: String,
+  },
   originalName: {
     type: String,
     required: true,
