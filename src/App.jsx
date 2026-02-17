@@ -1,17 +1,17 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
-import { Navbar } from './components/layout/Navbar'
-import { Footer } from './components/layout/Footer'
-import { Home } from './pages/Home'
-import { News } from './pages/News'
-import { NewsDetail } from './pages/NewsDetail'
-import { UploadPage } from './pages/Upload'
-import { Login } from './pages/Login'
-import { EditNews } from './pages/EditNews'
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { Navbar } from "./components/layout/Navbar";
+import { Footer } from "./components/layout/Footer";
+import { Home } from "./pages/Home";
+import { News } from "./pages/News";
+import { NewsDetail } from "./pages/NewsDetail";
+import { UploadPage } from "./pages/Upload";
+import { Login } from "./pages/Login";
+import { EditNews } from "./pages/EditNews";
 
 function App() {
   return (
     <Router>
-      <div className="min-h-screen bg-bytehub-dark text-white font-sans selection:bg-bytehub-green selection:text-black flex flex-col">
+      <div className="min-h-screen bg-bg text-text font-sans flex flex-col">
         <Navbar />
         <main className="flex-grow">
           <Routes>
@@ -26,7 +26,7 @@ function App() {
         <Footer />
       </div>
     </Router>
-  )
+  );
 }
 
-export default App
+export default App;

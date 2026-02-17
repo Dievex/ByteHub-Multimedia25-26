@@ -25,3 +25,7 @@ dist-ssr
 
 #env
 .env
+
+# pnpm (compañero usa npm)
+pnpm-lock.yaml
+pnpm-workspace.yaml

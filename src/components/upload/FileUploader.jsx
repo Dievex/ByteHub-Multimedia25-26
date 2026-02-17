@@ -1,161 +1,161 @@
-import { useState, useEffect } from 'react'
-import { Upload, X, Image as ImageIcon, Send, Plus } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { useState, useEffect } from "react";
+import { Upload, X, Plus } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 export function FileUploader() {
-  const [dragActive, setDragActive] = useState(false)
-  const [file, setFile] = useState(null)
-  const [uploading, setUploading] = useState(false)
+  const [dragActive, setDragActive] = useState(false);
+  const [file, setFile] = useState(null);
+  const [uploading, setUploading] = useState(false);
   const [formData, setFormData] = useState({
-    title: '',
-    excerpt: '',
-    content: '',
-    category: ''
-  })
-  
-  const navigate = useNavigate()
+    title: "",
+    excerpt: "",
+    content: "",
+    category: "",
+  });
+
+  const navigate = useNavigate();
 
   useEffect(() => {
-    const userInfo = JSON.parse(localStorage.getItem('userInfo') || 'null')
-    if (!userInfo || !userInfo.isAdmin) {
-      navigate('/login')
-    }
-  }, [navigate])
+    const userInfo = JSON.parse(localStorage.getItem("userInfo") || "null");
+    if (!userInfo || !userInfo.isAdmin) navigate("/login");
+  }, [navigate]);
 
   const handleDrag = (e) => {
-    e.preventDefault()
-    e.stopPropagation()
-    if (e.type === "dragenter" || e.type === "dragover") {
-      setDragActive(true)
-    } else if (e.type === "dragleave") {
-      setDragActive(false)
-    }
-  }
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.type === "dragenter" || e.type === "dragover") setDragActive(true);
+    else if (e.type === "dragleave") setDragActive(false);
+  };
 
   const handleDrop = (e) => {
-    e.preventDefault()
-    e.stopPropagation()
-    setDragActive(false)
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      setFile(e.dataTransfer.files[0])
-    }
-  }
+    e.preventDefault();
+    e.stopPropagation();
+    setDragActive(false);
+    if (e.dataTransfer.files?.[0]) setFile(e.dataTransfer.files[0]);
+  };
 
   const handleChange = (e) => {
-    e.preventDefault()
-    if (e.target.files && e.target.files[0]) {
-      setFile(e.target.files[0])
-    }
-  }
+    e.preventDefault();
+    if (e.target.files?.[0]) setFile(e.target.files[0]);
+  };
 
   const handleInputChange = (e) => {
-    const { name, value } = e.target
-    setFormData(prev => ({ ...prev, [name]: value }))
-  }
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
 
   const handleUpload = async (e) => {
-    e.preventDefault()
-    
-    if (!file || !formData.title || !formData.excerpt || !formData.content || !formData.category) {
-      alert('Por favor completa todos los campos y sube una imagen')
-      return
+    e.preventDefault();
+    if (
+      !file ||
+      !formData.title ||
+      !formData.excerpt ||
+      !formData.content ||
+      !formData.category
+    ) {
+      alert("Por favor completa todos los campos y sube una imagen");
+      return;
     }
 
-    setUploading(true)
-    const data = new FormData()
-    data.append('image', file)
-    data.append('title', formData.title)
-    data.append('excerpt', formData.excerpt)
-    data.append('content', formData.content)
-    data.append('category', formData.category)
+    setUploading(true);
+    const data = new FormData();
+    data.append("image", file);
+    Object.entries(formData).forEach(([k, v]) => data.append(k, v));
 
-    const userInfo = JSON.parse(localStorage.getItem('userInfo'))
+    const userInfo = JSON.parse(localStorage.getItem("userInfo"));
 
     try {
-      const response = await fetch('http://localhost:3000/api/news', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${userInfo.token}`,
-        },
+      const response = await fetch("http://localhost:3000/api/news", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${userInfo.token}` },
         body: data,
-      })
-      
+      });
+
       if (response.ok) {
-        alert('Noticia publicada correctamente!')
-        setFile(null)
-        setFormData({ title: '', excerpt: '', content: '', category: '' })
-        navigate('/news')
+        alert("Noticia publicada correctamente!");
+        setFile(null);
+        setFormData({ title: "", excerpt: "", content: "", category: "" });
+        navigate("/news");
       } else {
-        const errorData = await response.json()
-        alert(errorData.message || 'Error al publicar noticia')
+        const errorData = await response.json();
+        alert(errorData.message || "Error al publicar noticia");
       }
     } catch (error) {
-      console.error('Error:', error)
-      alert('Error de conexión')
+      console.error("Error:", error);
+      alert("Error de conexión");
     } finally {
-      setUploading(false)
+      setUploading(false);
     }
-  }
+  };
+
+  const inputCls =
+    "w-full px-3 py-2.5 text-sm bg-bg border border-border rounded-md text-text placeholder-text-tertiary focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent/40 transition-colors";
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div className="text-center mb-10">
-        <h2 className="text-3xl font-bold text-white">Publicar Nueva Noticia</h2>
-        <p className="mt-2 text-gray-400">Crea contenido para la comunidad ByteHub</p>
-      </div>
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 animate-fade-in">
+      <h1 className="text-2xl font-semibold text-text mb-1">
+        Publicar Nueva Noticia
+      </h1>
+      <p className="text-sm text-text-tertiary mb-8">
+        Crea contenido para la comunidad ByteHub
+      </p>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        {/* File Upload Area */}
-        <div 
-          className={`relative border-2 border-dashed rounded-xl p-8 flex flex-col items-center justify-center text-center transition-all min-h-[400px] ${
-            dragActive 
-              ? "border-bytehub-green bg-bytehub-green/10" 
-              : "border-gray-700 hover:border-bytehub-green/50 hover:bg-gray-800/50"
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Drop zone */}
+        <div
+          className={`relative border border-dashed rounded-lg flex flex-col items-center justify-center text-center transition-colors min-h-80 ${
+            dragActive
+              ? "border-accent bg-accent-subtle"
+              : "border-border hover:border-text-tertiary bg-surface"
           }`}
           onDragEnter={handleDrag}
           onDragLeave={handleDrag}
           onDragOver={handleDrag}
           onDrop={handleDrop}
         >
-          <input 
-            type="file" 
+          <input
+            type="file"
             className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
             accept="image/*"
             onChange={handleChange}
           />
-          
+
           {file ? (
-            <div className="relative w-full h-full flex flex-col items-center justify-center">
-               <img 
-                src={URL.createObjectURL(file)} 
-                alt="Preview" 
-                className="max-h-64 rounded-lg object-contain mb-4"
+            <div className="p-4 flex flex-col items-center w-full">
+              <img
+                src={URL.createObjectURL(file)}
+                alt="Preview"
+                className="max-h-52 rounded-lg object-contain mb-3"
               />
-              <div className="flex items-center gap-2 bg-gray-900 px-4 py-2 rounded-lg">
-                <ImageIcon className="h-5 w-5 text-bytehub-green" />
-                <span className="text-sm text-white truncate max-w-[200px]">{file.name}</span>
-                <button 
+              <div className="flex items-center gap-2 bg-elevated px-3 py-1.5 rounded-md">
+                <span className="text-xs text-text-secondary truncate max-w-40">
+                  {file.name}
+                </span>
+                <button
                   onClick={(e) => {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    setFile(null)
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setFile(null);
                   }}
-                  className="ml-2 text-red-400 hover:text-red-300"
+                  className="text-text-tertiary hover:text-red-400 bg-transparent border-none cursor-pointer"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="h-3.5 w-3.5" strokeWidth={2} />
                 </button>
               </div>
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center space-y-4 pointer-events-none">
-              <div className="p-4 bg-gray-800 rounded-full">
-                <Upload className="h-10 w-10 text-bytehub-green" />
+            <div className="flex flex-col items-center gap-3 pointer-events-none p-6">
+              <div className="w-10 h-10 rounded-lg bg-elevated flex items-center justify-center">
+                <Upload
+                  className="h-5 w-5 text-text-tertiary"
+                  strokeWidth={2}
+                />
               </div>
               <div>
-                <p className="text-xl font-medium text-white">
-                  Sube una imagen de portada
+                <p className="text-sm font-medium text-text">
+                  Imagen de portada
                 </p>
-                <p className="text-sm text-gray-400 mt-1">
+                <p className="text-xs text-text-tertiary mt-0.5">
                   Arrastra o haz clic para seleccionar
                 </p>
               </div>
@@ -163,12 +163,15 @@ export function FileUploader() {
           )}
         </div>
 
-        {/* News Form */}
-        <div className="bg-bytehub-gray p-8 rounded-xl border border-gray-800">
-          <form onSubmit={handleUpload} className="space-y-6">
+        {/* Form */}
+        <div className="bg-surface border border-border rounded-xl p-5">
+          <form onSubmit={handleUpload} className="space-y-4">
             <div>
-              <label htmlFor="title" className="block text-sm font-medium text-gray-300">
-                Título de la Noticia
+              <label
+                htmlFor="title"
+                className="block text-sm font-medium text-text-secondary mb-1.5"
+              >
+                Título
               </label>
               <input
                 type="text"
@@ -177,13 +180,16 @@ export function FileUploader() {
                 value={formData.title}
                 onChange={handleInputChange}
                 required
-                className="mt-1 block w-full bg-gray-900 border border-gray-700 rounded-md shadow-sm py-2 px-3 text-white focus:outline-none focus:ring-bytehub-green focus:border-bytehub-green sm:text-sm"
-                placeholder="Ej: Nuevo lanzamiento de..."
+                className={inputCls}
+                placeholder="Título de la noticia"
               />
             </div>
 
             <div>
-              <label htmlFor="category" className="block text-sm font-medium text-gray-300">
+              <label
+                htmlFor="category"
+                className="block text-sm font-medium text-text-secondary mb-1.5"
+              >
                 Categoría
               </label>
               <select
@@ -192,9 +198,9 @@ export function FileUploader() {
                 value={formData.category}
                 onChange={handleInputChange}
                 required
-                className="mt-1 block w-full bg-gray-900 border border-gray-700 rounded-md shadow-sm py-2 px-3 text-white focus:outline-none focus:ring-bytehub-green focus:border-bytehub-green sm:text-sm"
+                className={inputCls}
               >
-                <option value="">Selecciona una categoría</option>
+                <option value="">Selecciona categoría</option>
                 <option value="Tecnología">Tecnología</option>
                 <option value="eSports">eSports</option>
                 <option value="Indie">Indie</option>
@@ -204,8 +210,11 @@ export function FileUploader() {
             </div>
 
             <div>
-              <label htmlFor="excerpt" className="block text-sm font-medium text-gray-300">
-                Extracto / Resumen
+              <label
+                htmlFor="excerpt"
+                className="block text-sm font-medium text-text-secondary mb-1.5"
+              >
+                Extracto
               </label>
               <textarea
                 id="excerpt"
@@ -214,44 +223,47 @@ export function FileUploader() {
                 value={formData.excerpt}
                 onChange={handleInputChange}
                 required
-                className="mt-1 block w-full bg-gray-900 border border-gray-700 rounded-md shadow-sm py-2 px-3 text-white focus:outline-none focus:ring-bytehub-green focus:border-bytehub-green sm:text-sm"
-                placeholder="Escribe un breve resumen..."
+                className={inputCls}
+                placeholder="Resumen breve..."
               />
             </div>
 
             <div>
-              <label htmlFor="content" className="block text-sm font-medium text-gray-300">
-                Contenido Completo
+              <label
+                htmlFor="content"
+                className="block text-sm font-medium text-text-secondary mb-1.5"
+              >
+                Contenido
               </label>
               <textarea
                 id="content"
                 name="content"
-                rows={10}
+                rows={8}
                 value={formData.content}
                 onChange={handleInputChange}
                 required
-                className="mt-1 block w-full bg-gray-900 border border-gray-700 rounded-md shadow-sm py-2 px-3 text-white focus:outline-none focus:ring-bytehub-green focus:border-bytehub-green sm:text-sm"
-                placeholder="Escribe el contenido completo de la noticia aquí..."
+                className={inputCls}
+                placeholder="Contenido completo (admite Markdown)..."
               />
             </div>
 
             <button
               type="submit"
               disabled={uploading}
-              className="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-black bg-bytehub-green hover:bg-bytehub-accent focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-bytehub-green disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="w-full inline-flex items-center justify-center gap-2 py-2.5 text-sm font-medium text-white bg-accent hover:bg-accent-hover rounded-md disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer border-none"
             >
               {uploading ? (
-                'Publicando...'
+                "Publicando..."
               ) : (
-                <span className="flex items-center gap-2">
-                  <Plus className="h-5 w-5" />
+                <>
+                  <Plus className="h-4 w-4" strokeWidth={2} />
                   Publicar Noticia
-                </span>
+                </>
               )}
             </button>
           </form>
         </div>
       </div>
     </div>
-  )
+  );
 }

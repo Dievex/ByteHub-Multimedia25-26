@@ -1,60 +1,132 @@
-import { useState, useEffect } from 'react'
-import { NewsCard } from './NewsCard'
+import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
+import { NewsCard } from "./NewsCard";
 
 export function NewsGrid() {
-  const [news, setNews] = useState([])
-  const [loading, setLoading] = useState(true)
+  const [news, setNews] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [searchParams] = useSearchParams();
+  const query = searchParams.get("q") || "";
 
   useEffect(() => {
-    fetch('http://localhost:3000/api/news')
-      .then(res => res.json())
-      .then(data => {
-        setNews(data)
-        setLoading(false)
+    fetch("http://localhost:3000/api/news")
+      .then((res) => res.json())
+      .then((data) => {
+        setNews(data);
+        setLoading(false);
       })
-      .catch(err => {
-        console.error("Error fetching news:", err)
-        // Fallback mock data if API fails or is empty initially
+      .catch((err) => {
+        console.error("Error fetching news:", err);
         setNews([
-            {
-              id: 1,
-              title: "El futuro del Ray Tracing en consolas",
-              excerpt: "Analizamos las nuevas tecnologías que cambiarán la iluminación en los videojuegos.",
-              category: "Tecnología",
-              date: "12 Feb 2026",
-              image: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&q=80&w=800"
-            },
-            {
-              id: 2,
-              title: "Campeonato Mundial de Valorant",
-              excerpt: "Los mejores equipos se enfrentan en una final épica este fin de semana.",
-              category: "eSports",
-              date: "10 Feb 2026",
-              image: "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&q=80&w=800"
-            },
-            {
-              id: 3,
-              title: "Indie Gems: Tesoros ocultos de Febrero",
-              excerpt: "Descubre los juegos independientes que están dando de que hablar.",
-              category: "Indie",
-              date: "08 Feb 2026",
-              image: "https://images.unsplash.com/photo-1552820728-8b83bb6b773f?auto=format&fit=crop&q=80&w=800"
-            }
-        ])
-        setLoading(false)
-      })
-  }, [])
+          {
+            id: 1,
+            title: "El futuro del Ray Tracing en consolas",
+            excerpt:
+              "Analizamos las nuevas tecnologías que cambiarán la iluminación en los videojuegos.",
+            category: "Tecnología",
+            date: "12 Feb 2026",
+            image:
+              "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&q=80&w=800",
+          },
+          {
+            id: 2,
+            title: "Campeonato Mundial de Valorant",
+            excerpt:
+              "Los mejores equipos se enfrentan en una final épica este fin de semana.",
+            category: "eSports",
+            date: "10 Feb 2026",
+            image:
+              "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&q=80&w=800",
+          },
+          {
+            id: 3,
+            title: "Indie Gems: Tesoros ocultos de Febrero",
+            excerpt:
+              "Descubre los juegos independientes que están dando de que hablar.",
+            category: "Indie",
+            date: "08 Feb 2026",
+            image:
+              "https://images.unsplash.com/photo-1552820728-8b83bb6b773f?auto=format&fit=crop&q=80&w=800",
+          },
+        ]);
+        setLoading(false);
+      });
+  }, []);
 
-  if (loading) return <div className="text-center text-white py-20">Cargando noticias...</div>
+  // Filter by search query
+  const filtered = query
+    ? news.filter(
+        (n) =>
+          n.title.toLowerCase().includes(query.toLowerCase()) ||
+          n.excerpt?.toLowerCase().includes(query.toLowerCase()) ||
+          n.category?.toLowerCase().includes(query.toLowerCase()),
+      )
+    : news;
+
+  if (loading) {
+    return (
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {[1, 2, 3].map((i) => (
+            <div
+              key={i}
+              className="bg-surface border border-border rounded-lg overflow-hidden"
+            >
+              <div
+                className="skeleton w-full"
+                style={{ aspectRatio: "16/9" }}
+              />
+              <div className="p-4 space-y-3">
+                <div className="skeleton h-3 w-16" />
+                <div className="skeleton h-5 w-full" />
+                <div className="skeleton h-4 w-3/4" />
+                <div className="skeleton h-3 w-20" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    );
+  }
 
   return (
-    <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <h2 className="text-3xl font-bold mb-10 border-l-4 border-bytehub-green pl-4">Últimas Noticias</h2>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {news.map((item) => (
+    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 animate-fade-in">
+      {/* Section header */}
+      <div className="flex items-end justify-between mb-8">
+        <div>
+          {query ? (
+            <>
+              <p className="text-sm text-text-tertiary mb-1">Resultados para</p>
+              <h2 className="text-2xl sm:text-3xl font-semibold text-text tracking-tight">
+                &ldquo;{query}&rdquo;
+              </h2>
+            </>
+          ) : (
+            <h2 className="text-2xl sm:text-3xl font-semibold text-text tracking-tight">
+              Últimas Noticias
+            </h2>
+          )}
+        </div>
+        <span className="text-xs text-text-tertiary">
+          {filtered.length} {filtered.length === 1 ? "artículo" : "artículos"}
+        </span>
+      </div>
+
+      {/* No results */}
+      {filtered.length === 0 && (
+        <div className="text-center py-20">
+          <p className="text-text-tertiary text-sm">
+            No se encontraron noticias{query ? ` para "${query}"` : ""}.
+          </p>
+        </div>
+      )}
+
+      {/* Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 stagger-children">
+        {filtered.map((item) => (
           <NewsCard key={item._id || item.id} news={item} />
         ))}
       </div>
     </section>
-  )
+  );
 }

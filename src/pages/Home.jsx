@@ -1,5 +1,5 @@
-import { Hero } from '../components/home/Hero'
-import { NewsGrid } from '../components/news/NewsGrid'
+import { Hero } from "../components/home/Hero";
+import { NewsGrid } from "../components/news/NewsGrid";
 
 export function Home() {
   return (
@@ -7,5 +7,5 @@ export function Home() {
       <Hero />
       <NewsGrid />
     </>
-  )
+  );
 }
