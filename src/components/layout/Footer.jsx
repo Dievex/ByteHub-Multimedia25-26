@@ -30,6 +30,12 @@ export function Footer() {
             >
               Noticias
             </Link>
+            <Link
+              to="/about"
+              className="text-sm text-text-tertiary hover:text-text no-underline transition-colors"
+            >
+              Quiénes Somos
+            </Link>
           </div>
 
           {/* Credit */}

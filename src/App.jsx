@@ -4,6 +4,7 @@ import { Footer } from "./components/layout/Footer";
 import { Home } from "./pages/Home";
 import { News } from "./pages/News";
 import { NewsDetail } from "./pages/NewsDetail";
+import { About } from "./pages/About";
 import { UploadPage } from "./pages/Upload";
 import { Login } from "./pages/Login";
 import { EditNews } from "./pages/EditNews";
@@ -21,6 +22,7 @@ function App() {
             <Route path="/news/edit/:id" element={<EditNews />} />
             <Route path="/upload" element={<UploadPage />} />
             <Route path="/login" element={<Login />} />
+            <Route path="/about" element={<About />} />
           </Routes>
         </main>
         <Footer />
