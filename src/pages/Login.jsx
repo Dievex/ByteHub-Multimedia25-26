@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Terminal } from "lucide-react";
+import { API_URL } from "../config";
 
 export function Login() {
   const [username, setUsername] = useState("");
@@ -13,7 +14,7 @@ export function Login() {
     setError("");
 
     try {
-      const response = await fetch("http://localhost:3000/api/login", {
+      const response = await fetch(`${API_URL}/api/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),

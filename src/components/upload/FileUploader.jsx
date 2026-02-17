@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Upload, X, Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { API_URL } from "../../config";
 
 export function FileUploader() {
   const [dragActive, setDragActive] = useState(false);
@@ -65,7 +66,7 @@ export function FileUploader() {
     const userInfo = JSON.parse(localStorage.getItem("userInfo"));
 
     try {
-      const response = await fetch("http://localhost:3000/api/news", {
+      const response = await fetch(`${API_URL}/api/news`, {
         method: "POST",
         headers: { Authorization: `Bearer ${userInfo.token}` },
         body: data,

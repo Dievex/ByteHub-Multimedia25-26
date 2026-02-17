@@ -168,7 +168,7 @@ app.post('/api/news', protect, admin, upload.single('image'), async (req, res) =
             return res.status(400).json({ message: 'La imagen es obligatoria' });
         }
 
-        const imagePath = `http://localhost:${PORT}/uploads/${req.file.filename}`;
+        const imagePath = `/uploads/${req.file.filename}`;
 
         const news = new News({
             title,
@@ -238,7 +238,7 @@ app.put('/api/news/:id', protect, admin, upload.single('image'), async (req, res
                 }
             }
             // Set new image
-            news.image = `http://localhost:${PORT}/uploads/${req.file.filename}`;
+            news.image = `/uploads/${req.file.filename}`;
         }
 
         const updatedNews = await news.save();

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { NewsCard } from "./NewsCard";
+import { API_URL } from "../../config";
 
 export function NewsGrid() {
   const [news, setNews] = useState([]);
@@ -9,7 +10,7 @@ export function NewsGrid() {
   const query = searchParams.get("q") || "";
 
   useEffect(() => {
-    fetch("http://localhost:3000/api/news")
+    fetch(`${API_URL}/api/news`)
       .then((res) => res.json())
       .then((data) => {
         setNews(data);
