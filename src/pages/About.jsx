@@ -30,7 +30,8 @@ export function About() {
     {
       name: 'Daniel Puente',
       bio: 'Soy Dani, estudiante de Ingeniería Informática, actualmente me encuentro realizando prácticas en Soincon (Guarnizo)  y  trabajando como camarero los días festivos en Puente Viesgo. En lo personal, soy una persona curiosa, deportista y con un espíritu aventurero que disfruta perdiéndose en la naturaleza. Me apasiona el mundo animal y, en mis ratos libres,  me gusta jugar juegos de estrategia y acción como ARK o Rainbow Six Siege.',
-      photo: 'https://www.linkedin.com/in/daniel-puente-sara%C3%B1ana-8272ab3b2/'
+      photo: '/media/FotoDaniel.jpeg',
+      linkedin: 'https://www.linkedin.com/in/daniel-puente-sara%C3%B1ana-8272ab3b2/'
     }
   ], [])
 
@@ -84,7 +85,7 @@ export function About() {
       <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="relative overflow-hidden rounded-2xl border border-gray-800">
           <img
-            src="https://images.unsplash.com/photo-1535223289827-42f1e9919769?q=80&w=1600&auto=format&fit=crop"
+            src="/media/FotoEquipo.jpeg"
             alt="Equipo ByteHub"
             className="w-full h-[320px] md:h-[420px] object-cover"
           />
