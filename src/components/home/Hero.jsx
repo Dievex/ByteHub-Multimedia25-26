@@ -2,6 +2,9 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Zap } from "lucide-react";
 
 export function Hero() {
+  const userInfo = JSON.parse(localStorage.getItem("userInfo") || "null");
+  const isAdmin = userInfo?.isAdmin;
+
   return (
     <section className="relative overflow-hidden animate-slide-up">
       {/* Background image */}
@@ -40,16 +43,18 @@ export function Hero() {
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link
-                to="/upload"
-                className="group inline-flex items-center gap-2 text-sm font-medium text-white bg-accent hover:bg-accent-hover px-5 py-3 rounded-md no-underline transition-colors"
-              >
-                Empezar a Crear
-                <ArrowRight
-                  className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
-                  strokeWidth={2}
-                />
-              </Link>
+              {isAdmin && (
+                <Link
+                  to="/upload"
+                  className="group inline-flex items-center gap-2 text-sm font-medium text-white bg-accent hover:bg-accent-hover px-5 py-3 rounded-md no-underline transition-colors"
+                >
+                  Empezar a Crear
+                  <ArrowRight
+                    className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                    strokeWidth={2}
+                  />
+                </Link>
+              )}
               <Link
                 to="/news"
                 className="inline-flex items-center gap-2 text-sm text-text-secondary hover:text-text border border-border hover:border-text-tertiary px-5 py-3 rounded-md no-underline transition-colors"

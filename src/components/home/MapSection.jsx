@@ -40,7 +40,7 @@ export function MapSection() {
           </div>
 
           {/* Visual Content */}
-          <div className="relative group">
+          <Link to="/map" className="relative group block cursor-pointer">
             <div className="absolute -inset-1 bg-gradient-to-r from-accent to-purple-600 rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000"></div>
             <div className="relative bg-surface border border-border rounded-2xl p-2 shadow-2xl overflow-hidden aspect-video flex items-center justify-center">
                <div className="w-full h-full pointer-events-none">
@@ -72,7 +72,7 @@ export function MapSection() {
                  </ComposableMap>
                </div>
             </div>
-          </div>
+          </Link>
           
         </div>
       </div>
