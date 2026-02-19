@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Terminal } from "lucide-react";
+import { Terminal, Linkedin, Instagram } from "lucide-react";
 
 export function Footer() {
   return (
@@ -36,6 +36,28 @@ export function Footer() {
             >
               Quiénes Somos
             </Link>
+          </div>
+
+          {/* Social Links */}
+          <div className="flex items-center gap-4">
+            <a
+              href="https://www.linkedin.com/in/byte-hub-299b173b1/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-text-tertiary hover:text-accent transition-colors"
+              title="LinkedIn"
+            >
+              <Linkedin className="h-5 w-5" />
+            </a>
+            <a
+              href="https://www.instagram.com/bytehub_26?igsh=MjZhZnQwbnIycGI1&utm_source=qr"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-text-tertiary hover:text-accent transition-colors"
+              title="Instagram"
+            >
+              <Instagram className="h-5 w-5" />
+            </a>
           </div>
 
           {/* Credit */}
