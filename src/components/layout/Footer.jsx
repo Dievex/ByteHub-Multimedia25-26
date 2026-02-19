@@ -31,6 +31,12 @@ export function Footer() {
               Noticias
             </Link>
             <Link
+              to="/map"
+              className="text-sm text-text-tertiary hover:text-text no-underline transition-colors"
+            >
+              Mapa
+            </Link>
+            <Link
               to="/about"
               className="text-sm text-text-tertiary hover:text-text no-underline transition-colors"
             >
