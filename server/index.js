@@ -12,6 +12,7 @@ import News from './models/News.js';
 import Media from './models/Media.js';
 import User from './models/User.js';
 import Game from './models/Game.js';
+import Video from './models/Video.js';
 import { protect, admin } from './middleware/authMiddleware.js';
 
 dotenv.config();
@@ -382,6 +383,73 @@ app.put('/api/games/:id', protect, admin, upload.single('image'), async (req, re
     } catch (error) {
         console.error('Error updating game:', error);
         res.status(500).json({ message: 'Error al actualizar el videojuego' });
+    }
+});
+
+// --- Video Routes ---
+
+// Get all videos
+app.get('/api/videos', async (req, res) => {
+    try {
+        const videos = await Video.find().sort({ createdAt: -1 });
+        res.json(videos);
+    } catch (error) {
+        res.status(500).json({ message: 'Error fetching videos' });
+    }
+});
+
+// Create Video (Protected: Admin only)
+app.post('/api/videos', protect, admin, upload.single('video'), async (req, res) => {
+    try {
+        const { title, description } = req.body;
+        
+        let videoUrl = '';
+        
+        if (req.file) {
+            videoUrl = `/uploads/${req.file.filename}`;
+        } else if (req.body.url) {
+            videoUrl = req.body.url;
+        } else {
+            return res.status(400).json({ message: 'El video es obligatorio (archivo o URL)' });
+        }
+
+        const video = new Video({
+            title,
+            description,
+            url: videoUrl
+        });
+
+        const createdVideo = await video.save();
+        res.status(201).json(createdVideo);
+    } catch (error) {
+        console.error('Error creating video:', error);
+        res.status(500).json({ message: 'Error al crear el video' });
+    }
+});
+
+// Delete Video (Protected: Admin only)
+app.delete('/api/videos/:id', protect, admin, async (req, res) => {
+    try {
+        const video = await Video.findById(req.params.id);
+
+        if (!video) {
+            return res.status(404).json({ message: 'Video no encontrado' });
+        }
+
+        // Delete video file if it exists and is local
+        if (video.url && video.url.includes('/uploads/')) {
+            const filename = video.url.split('/uploads/')[1];
+            const filePath = path.join(__dirname, 'uploads', filename);
+            if (fs.existsSync(filePath)) {
+                fs.unlinkSync(filePath);
+            }
+        }
+
+        await Video.deleteOne({ _id: req.params.id });
+        res.json({ message: 'Video eliminado correctamente' });
+    } catch (error) {
+        console.error('Error deleting video:', error);
+        res.status(500).json({ message: 'Error al eliminar el video' });
     }
 });
 

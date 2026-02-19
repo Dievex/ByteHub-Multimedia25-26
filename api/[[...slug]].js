@@ -10,6 +10,7 @@ import News from '../server/models/News.js';
 import Media from '../server/models/Media.js';
 import User from '../server/models/User.js';
 import Game from '../server/models/Game.js';
+import Video from '../server/models/Video.js';
 import { protect, admin } from '../server/middleware/authMiddleware.js';
 
 dotenv.config();
@@ -350,6 +351,75 @@ app.put('/api/games/:id', protect, admin, upload.single('image'), async (req, re
   } catch (error) {
     console.error('Error updating game:', error);
     res.status(500).json({ message: 'Error al actualizar el videojuego' });
+  }
+});
+
+// --- Video Routes (Cloudinary) ---
+
+app.get('/api/videos', async (req, res) => {
+  try {
+    const videos = await Video.find().sort({ createdAt: -1 });
+    res.json(videos);
+  } catch (error) {
+    res.status(500).json({ message: 'Error fetching videos' });
+  }
+});
+
+app.post('/api/videos', protect, admin, upload.single('video'), async (req, res) => {
+  try {
+    const { title, description } = req.body;
+    
+    let videoUrl = '';
+    let publicId = '';
+
+    if (req.file) {
+      const result = await new Promise((resolve, reject) => {
+        const stream = cloudinary.uploader.upload_stream(
+          { folder: 'bytehub/videos', resource_type: 'video' },
+          (error, uploaded) => (error ? reject(error) : resolve(uploaded))
+        );
+        stream.end(req.file.buffer);
+      });
+      videoUrl = result.secure_url;
+      publicId = result.public_id;
+    } else if (req.body.url) {
+      videoUrl = req.body.url;
+    } else {
+      return res.status(400).json({ message: 'El video es obligatorio (archivo o URL)' });
+    }
+
+    const video = new Video({
+      title,
+      description,
+      url: videoUrl,
+      publicId
+    });
+
+    const createdVideo = await video.save();
+    res.status(201).json(createdVideo);
+  } catch (error) {
+    console.error('Error creating video:', error);
+    res.status(500).json({ message: 'Error al crear el video' });
+  }
+});
+
+app.delete('/api/videos/:id', protect, admin, async (req, res) => {
+  try {
+    const video = await Video.findById(req.params.id);
+
+    if (!video) {
+      return res.status(404).json({ message: 'Video no encontrado' });
+    }
+
+    if (video.publicId) {
+      try { await cloudinary.uploader.destroy(video.publicId, { resource_type: 'video' }); } catch {}
+    }
+
+    await Video.deleteOne({ _id: req.params.id });
+    res.json({ message: 'Video eliminado correctamente' });
+  } catch (error) {
+    console.error('Error deleting video:', error);
+    res.status(500).json({ message: 'Error al eliminar el video' });
   }
 });
 
