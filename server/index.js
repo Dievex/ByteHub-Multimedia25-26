@@ -176,7 +176,7 @@ app.post('/api/news', protect, admin, upload.single('image'), async (req, res) =
             excerpt,
             content,
             category,
-            date: new Date().toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' }),
+            date: req.body.date || new Date().toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' }),
             image: imagePath
         });
 
