@@ -11,6 +11,7 @@ import connectDB from './config/db.js';
 import News from './models/News.js';
 import Media from './models/Media.js';
 import User from './models/User.js';
+import Game from './models/Game.js';
 import { protect, admin } from './middleware/authMiddleware.js';
 
 dotenv.config();
@@ -275,6 +276,77 @@ app.post('/api/upload', protect, admin, upload.array('files'), async (req, res) 
         res.status(500).json({ message: 'Error uploading files' });
     }
 });
+
+// --- Game Routes ---
+
+// Get all games
+app.get('/api/games', async (req, res) => {
+    try {
+        const games = await Game.find().sort({ title: 1 });
+        res.json(games);
+    } catch (error) {
+        res.status(500).json({ message: 'Error fetching games' });
+    }
+});
+
+// Create Game (Protected: Admin only)
+app.post('/api/games', protect, admin, upload.single('image'), async (req, res) => {
+    try {
+        const { title, country, description, developer, releaseDate } = req.body;
+        
+        let imagePath = '';
+        if (req.file) {
+            imagePath = `/uploads/${req.file.filename}`;
+        } else if (req.body.image) {
+             // Allow image URL if not uploading file
+             imagePath = req.body.image;
+        } else {
+             return res.status(400).json({ message: 'La imagen es obligatoria' });
+        }
+
+        const game = new Game({
+            title,
+            country,
+            description,
+            developer,
+            releaseDate,
+            image: imagePath
+        });
+
+        const createdGame = await game.save();
+        res.status(201).json(createdGame);
+    } catch (error) {
+        console.error('Error creating game:', error);
+        res.status(500).json({ message: 'Error al crear el videojuego' });
+    }
+});
+
+// Delete Game (Protected: Admin only)
+app.delete('/api/games/:id', protect, admin, async (req, res) => {
+    try {
+        const game = await Game.findById(req.params.id);
+
+        if (!game) {
+            return res.status(404).json({ message: 'Videojuego no encontrado' });
+        }
+
+        // Delete image file if it exists and is local
+        if (game.image && game.image.includes('/uploads/')) {
+            const filename = game.image.split('/uploads/')[1];
+            const filePath = path.join(__dirname, 'uploads', filename);
+            if (fs.existsSync(filePath)) {
+                fs.unlinkSync(filePath);
+            }
+        }
+
+        await Game.deleteOne({ _id: req.params.id });
+        res.json({ message: 'Videojuego eliminado correctamente' });
+    } catch (error) {
+        console.error('Error deleting game:', error);
+        res.status(500).json({ message: 'Error al eliminar el videojuego' });
+    }
+});
+
 
 app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);

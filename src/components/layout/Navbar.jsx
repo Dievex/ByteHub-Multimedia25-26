@@ -91,6 +91,12 @@ export function Navbar() {
                 Noticias
               </Link>
               <Link
+                to="/map"
+                className="text-sm text-text-secondary hover:text-text px-3 py-1.5 rounded-md hover:bg-elevated no-underline transition-colors"
+              >
+                Mapa
+              </Link>
+              <Link
                 to="/about"
                 className="text-sm text-text-secondary hover:text-text px-3 py-1.5 rounded-md hover:bg-elevated no-underline transition-colors"
               >
@@ -213,6 +219,13 @@ export function Navbar() {
               className="block text-sm text-text-secondary hover:text-text px-3 py-2.5 rounded-md hover:bg-elevated no-underline transition-colors"
             >
               Noticias
+            </Link>
+            <Link
+              to="/map"
+              onClick={() => setIsMenuOpen(false)}
+              className="block text-sm text-text-secondary hover:text-text px-3 py-2.5 rounded-md hover:bg-elevated no-underline transition-colors"
+            >
+              Mapa
             </Link>
             <Link
               to="/about"
