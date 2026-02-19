@@ -1,5 +1,8 @@
 import { Link } from "react-router-dom";
-import { Globe, Map, ArrowRight } from "lucide-react";
+import { Globe, ArrowRight } from "lucide-react";
+import { ComposableMap, Geographies, Geography } from "react-simple-maps";
+
+const geoUrl = "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json";
 
 export function MapSection() {
   return (
@@ -40,12 +43,33 @@ export function MapSection() {
           <div className="relative group">
             <div className="absolute -inset-1 bg-gradient-to-r from-accent to-purple-600 rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000"></div>
             <div className="relative bg-surface border border-border rounded-2xl p-2 shadow-2xl overflow-hidden aspect-video flex items-center justify-center">
-               {/* Abstract Map Representation or Icon since we don't have a screenshot yet */}
-               <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=2072&auto=format&fit=crop')] bg-cover bg-center opacity-40 mix-blend-overlay hover:scale-105 transition-transform duration-700"></div>
-               
-               <div className="z-10 text-center space-y-4 p-8 bg-bg/60 backdrop-blur-sm rounded-xl border border-white/5">
-                  <Map className="w-16 h-16 text-accent mx-auto mb-4 animate-pulse" />
-                  <p className="text-sm font-medium text-text-secondary uppercase tracking-wider">Interactivo • Global • Descubrimiento</p>
+               <div className="w-full h-full pointer-events-none">
+                 <ComposableMap projectionConfig={{ scale: 160, center: [0, 15] }} className="w-full h-full">
+                    <Geographies geography={geoUrl}>
+                      {({ geographies }) =>
+                        geographies.map((geo) => (
+                          <Geography
+                            key={geo.rsmKey}
+                            geography={geo}
+                            style={{
+                              default: {
+                                fill: "#2A2A2A",
+                                stroke: "#404040",
+                                strokeWidth: 0.5,
+                                outline: "none",
+                              },
+                              hover: {
+                                fill: "#3B82F6",
+                                stroke: "#60A5FA",
+                                strokeWidth: 0.75,
+                                outline: "none",
+                              },
+                            }}
+                          />
+                        ))
+                      }
+                    </Geographies>
+                 </ComposableMap>
                </div>
             </div>
           </div>

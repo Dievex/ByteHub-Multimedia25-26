@@ -314,4 +314,43 @@ app.delete('/api/games/:id', protect, admin, async (req, res) => {
   }
 });
 
+app.put('/api/games/:id', protect, admin, upload.single('image'), async (req, res) => {
+  try {
+    const { title, country, description, developer, releaseDate } = req.body;
+    const game = await Game.findById(req.params.id);
+
+    if (!game) {
+      return res.status(404).json({ message: 'Videojuego no encontrado' });
+    }
+
+    game.title = title || game.title;
+    game.country = country || game.country;
+    game.description = description || game.description;
+    game.developer = developer || game.developer;
+    game.releaseDate = releaseDate || game.releaseDate;
+
+    if (req.file) {
+      const result = await new Promise((resolve, reject) => {
+        const stream = cloudinary.uploader.upload_stream(
+          { folder: 'bytehub/games' },
+          (error, uploaded) => (error ? reject(error) : resolve(uploaded))
+        );
+        stream.end(req.file.buffer);
+      });
+      // delete old image if present
+      if (game.imagePublicId) {
+        try { await cloudinary.uploader.destroy(game.imagePublicId); } catch {}
+      }
+      game.image = result.secure_url;
+      game.imagePublicId = result.public_id;
+    }
+
+    const updatedGame = await game.save();
+    res.json(updatedGame);
+  } catch (error) {
+    console.error('Error updating game:', error);
+    res.status(500).json({ message: 'Error al actualizar el videojuego' });
+  }
+});
+
 export default (req, res) => app(req, res);
