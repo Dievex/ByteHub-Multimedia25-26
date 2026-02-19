@@ -9,6 +9,7 @@ import connectDB from '../server/config/db.js';
 import News from '../server/models/News.js';
 import Media from '../server/models/Media.js';
 import User from '../server/models/User.js';
+import Game from '../server/models/Game.js';
 import { protect, admin } from '../server/middleware/authMiddleware.js';
 
 dotenv.config();
@@ -235,6 +236,81 @@ app.post('/api/upload', protect, admin, upload.array('files'), async (req, res) 
   } catch (error) {
     console.error('Upload error:', error);
     res.status(500).json({ message: 'Error uploading files' });
+  }
+});
+
+// --- Game Routes ---
+
+app.get('/api/games', async (req, res) => {
+  try {
+    const games = await Game.find().sort({ title: 1 });
+    res.json(games);
+  } catch (error) {
+    res.status(500).json({ message: 'Error fetching games' });
+  }
+});
+
+app.post('/api/games', protect, admin, upload.single('image'), async (req, res) => {
+  try {
+    const { title, country, description, developer, releaseDate } = req.body;
+    
+    let imagePath = '';
+    let imagePublicId = '';
+
+    if (req.file) {
+      const result = await new Promise((resolve, reject) => {
+        const stream = cloudinary.uploader.upload_stream(
+          { folder: 'bytehub/games' },
+          (error, uploaded) => (error ? reject(error) : resolve(uploaded))
+        );
+        stream.end(req.file.buffer);
+      });
+      imagePath = result.secure_url;
+      imagePublicId = result.public_id;
+    } else if (req.body.image) {
+       // Allow image URL if not uploading file
+       imagePath = req.body.image;
+    } else {
+       // return res.status(400).json({ message: 'La imagen es obligatoria' });
+        // Image is optional now, set a default placeholder or empty string
+        imagePath = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgMjQgMzIiIGZpbGw9IiMxYTFhMWEiPjxyZWN0IHdpZHRoPSIyNCIgaGVpZ2h0PSIzMiIgZmlsbD0iIzFhMWExYSIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAsIDQpIj48cGF0aCBkPSJNMiAxMmMwLTQgMy03IDctN2g2YzQgMCA3IDMgNyA3IDAgMi41LTEuNSA0LjUtMy41IDUuNWwtMS41LjVWMTdjMCAxLjUtMS41IDMtMyAzSDljLTEuNSAwLTMtMS41LTMtM3YtMWwtMS41LS41QzMuNSAxNSAyLjUgMTMuNSAyIDEyeiIgc3Ryb2tlPSIjNTI1MjUyIiBzdHJva2Utd2lkdGg9IjEuNSIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik02IDExaDQiIHN0cm9rZT0iIzUyNTI1MiIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik04IDl2NCIgc3Ryb2tlPSIjNTI1MjUyIiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMTUiIGN5PSIxMiIgcj0iMS41IiBmaWxsPSIjNTI1MjUyIi8+PGNpcmNsZSBjeD0iMTgiIGN5PSIxMCIgcj0iMS41IiBmaWxsPSIjNTI1MjUyIi8+PHBhdGggZD0iTTEyIDV2MyIgc3Ryb2tlPSIjNTI1MjUyIiBzdHJva2Utd2lkdGg9IjEuNSIvPjwvZz48L3N2Zz4='; 
+    }
+
+    const game = new Game({
+      title,
+      country,
+      description,
+      developer,
+      releaseDate,
+      image: imagePath,
+      imagePublicId
+    });
+
+    const createdGame = await game.save();
+    res.status(201).json(createdGame);
+  } catch (error) {
+    console.error('Error creating game:', error);
+    res.status(500).json({ message: 'Error al crear el videojuego' });
+  }
+});
+
+app.delete('/api/games/:id', protect, admin, async (req, res) => {
+  try {
+    const game = await Game.findById(req.params.id);
+
+    if (!game) {
+      return res.status(404).json({ message: 'Videojuego no encontrado' });
+    }
+
+    if (game.imagePublicId) {
+      try { await cloudinary.uploader.destroy(game.imagePublicId); } catch {}
+    }
+
+    await Game.deleteOne({ _id: req.params.id });
+    res.json({ message: 'Videojuego eliminado correctamente' });
+  } catch (error) {
+    console.error('Error deleting game:', error);
+    res.status(500).json({ message: 'Error al eliminar el videojuego' });
   }
 });
 

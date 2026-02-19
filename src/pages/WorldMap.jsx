@@ -57,6 +57,14 @@ export function WorldMap() {
     e.preventDefault();
     if (!selectedCountry) return;
 
+    // Image is now optional
+    /* 
+    if (!formData.image) {
+      alert("La imagen es obligatoria. Por favor selecciona una imagen.");
+      return;
+    }
+    */
+
     const userInfo = JSON.parse(localStorage.getItem("userInfo"));
     const token = userInfo?.token;
 
@@ -79,6 +87,8 @@ export function WorldMap() {
         body: data,
       });
 
+      const responseData = await response.json();
+
       if (response.ok) {
         fetchGames();
         setIsAddMode(false);
@@ -91,10 +101,11 @@ export function WorldMap() {
         });
         setPreviewImage(null);
       } else {
-        alert("Error al añadir el videojuego");
+        alert(responseData.message || "Error al añadir el videojuego");
       }
     } catch (error) {
       console.error("Error adding game:", error);
+      alert("Error de conexión al servidor");
     }
   };
 
@@ -300,9 +311,13 @@ export function WorldMap() {
                     countryGames.map((game) => (
                       <div key={game._id} className="bg-bg/50 border border-border rounded-lg p-4 flex gap-4 hover:border-accent/30 transition-colors group">
                         <img
-                          src={game.image.startsWith('http') ? game.image : `${API_URL}${game.image}`}
+                          src={game.image && game.image.startsWith('http') ? game.image : `${API_URL}${game.image}`}
                           alt={game.title}
                           className="w-24 h-32 object-cover rounded-md bg-surface"
+                          onError={(e) => {
+                            e.target.onerror = null; 
+                            e.target.src = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgMjQgMzIiIGZpbGw9IiMxYTFhMWEiPjxyZWN0IHdpZHRoPSIyNCIgaGVpZ2h0PSIzMiIgZmlsbD0iIzFhMWExYSIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAsIDQpIj48cGF0aCBkPSJNMiAxMmMwLTQgMy03IDctN2g2YzQgMCA3IDMgNyA3IDAgMi41LTEuNSA0LjUtMy41IDUuNWwtMS41LjVWMTdjMCAxLjUtMS41IDMtMyAzSDljLTEuNSAwLTMtMS41LTMtM3YtMWwtMS41LS41QzMuNSAxNSAyLjUgMTMuNSAyIDEyeiIgc3Ryb2tlPSIjNTI1MjUyIiBzdHJva2Utd2lkdGg9IjEuNSIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik02IDExaDQiIHN0cm9rZT0iIzUyNTI1MiIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik04IDl2NCIgc3Ryb2tlPSIjNTI1MjUyIiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMTUiIGN5PSIxMiIgcj0iMS41IiBmaWxsPSIjNTI1MjUyIi8+PGNpcmNsZSBjeD0iMTgiIGN5PSIxMCIgcj0iMS41IiBmaWxsPSIjNTI1MjUyIi8+PHBhdGggZD0iTTEyIDV2MyIgc3Ryb2tlPSIjNTI1MjUyIiBzdHJva2Utd2lkdGg9IjEuNSIvPjwvZz48L3N2Zz4=';
+                          }}
                         />
                         <div className="flex-grow">
                           <div className="flex justify-between items-start">

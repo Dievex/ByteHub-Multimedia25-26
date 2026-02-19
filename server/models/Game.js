@@ -15,7 +15,10 @@ const gameSchema = new mongoose.Schema({
   },
   image: {
     type: String,
-    required: true,
+    // required: true, // Image is now optional
+  },
+  imagePublicId: {
+    type: String,
   },
   developer: {
     type: String,
