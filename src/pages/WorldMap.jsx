@@ -162,7 +162,13 @@ export function WorldMap() {
         body: data,
       });
 
-      const responseData = await response.json();
+      let responseData;
+      try {
+        responseData = await response.json();
+      } catch (e) {
+        console.error("Error parsing JSON response:", e);
+        responseData = { message: "Error inesperado del servidor" };
+      }
 
       if (response.ok) {
         fetchGames();
