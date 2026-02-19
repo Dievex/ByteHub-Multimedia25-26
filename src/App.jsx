@@ -9,7 +9,7 @@ import { UploadPage } from "./pages/Upload";
 import { Login } from "./pages/Login";
 import { EditNews } from "./pages/EditNews";
 import { WorldMap } from "./pages/WorldMap";
-import { Videos } from "./pages/Videos";
+import { Multimedia } from "./pages/Multimedia";
 
 function App() {
   return (
@@ -23,7 +23,7 @@ function App() {
             <Route path="/news/:id" element={<NewsDetail />} />
             <Route path="/news/edit/:id" element={<EditNews />} />
             <Route path="/map" element={<WorldMap />} />
-            <Route path="/videos" element={<Videos />} />
+            <Route path="/multimedia" element={<Multimedia />} />
             <Route path="/upload" element={<UploadPage />} />
             <Route path="/login" element={<Login />} />
             <Route path="/about" element={<About />} />

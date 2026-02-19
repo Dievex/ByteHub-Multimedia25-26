@@ -13,6 +13,7 @@ import Media from './models/Media.js';
 import User from './models/User.js';
 import Game from './models/Game.js';
 import Video from './models/Video.js';
+import Podcast from './models/Podcast.js';
 import { protect, admin } from './middleware/authMiddleware.js';
 
 dotenv.config();
@@ -47,7 +48,10 @@ const storage = multer.diskStorage({
   }
 })
 
-const upload = multer({ storage: storage });
+const upload = multer({ 
+    storage: storage,
+    limits: { fileSize: 100 * 1024 * 1024 } // 100MB limit
+});
 
 // Seed Admin User and Data
 const seedData = async () => {
@@ -453,6 +457,89 @@ app.delete('/api/videos/:id', protect, admin, async (req, res) => {
     }
 });
 
+
+// --- Podcast Routes ---
+
+// Get all podcasts
+app.get('/api/podcasts', async (req, res) => {
+    try {
+        const podcasts = await Podcast.find().sort({ createdAt: -1 });
+        res.json(podcasts);
+    } catch (error) {
+        res.status(500).json({ message: 'Error fetching podcasts' });
+    }
+});
+
+// Create Podcast (Protected: Admin only)
+app.post('/api/podcasts', protect, admin, upload.fields([{ name: 'audio', maxCount: 1 }, { name: 'image', maxCount: 1 }]), async (req, res) => {
+    try {
+        const { title, description } = req.body;
+        
+        let audioUrl = '';
+        let imageUrl = '';
+        
+        if (req.files && req.files.audio) {
+            audioUrl = `/uploads/${req.files.audio[0].filename}`;
+        } else if (req.body.audioUrl) {
+            audioUrl = req.body.audioUrl;
+        } else {
+            return res.status(400).json({ message: 'El audio es obligatorio (archivo o URL)' });
+        }
+
+        if (req.files && req.files.image) {
+            imageUrl = `/uploads/${req.files.image[0].filename}`;
+        } else if (req.body.imageUrl) {
+            imageUrl = req.body.imageUrl;
+        }
+
+        const podcast = new Podcast({
+            title,
+            description,
+            audioUrl,
+            imageUrl
+        });
+
+        const createdPodcast = await podcast.save();
+        res.status(201).json(createdPodcast);
+    } catch (error) {
+        console.error('Error creating podcast:', error);
+        res.status(500).json({ message: 'Error al crear el podcast' });
+    }
+});
+
+// Delete Podcast (Protected: Admin only)
+app.delete('/api/podcasts/:id', protect, admin, async (req, res) => {
+    try {
+        const podcast = await Podcast.findById(req.params.id);
+
+        if (!podcast) {
+            return res.status(404).json({ message: 'Podcast no encontrado' });
+        }
+
+        // Delete audio file if it exists and is local
+        if (podcast.audioUrl && podcast.audioUrl.includes('/uploads/')) {
+            const filename = podcast.audioUrl.split('/uploads/')[1];
+            const filePath = path.join(__dirname, 'uploads', filename);
+            if (fs.existsSync(filePath)) {
+                fs.unlinkSync(filePath);
+            }
+        }
+        // Delete image file if it exists and is local
+        if (podcast.imageUrl && podcast.imageUrl.includes('/uploads/')) {
+            const filename = podcast.imageUrl.split('/uploads/')[1];
+            const filePath = path.join(__dirname, 'uploads', filename);
+            if (fs.existsSync(filePath)) {
+                fs.unlinkSync(filePath);
+            }
+        }
+
+        await Podcast.deleteOne({ _id: req.params.id });
+        res.json({ message: 'Podcast eliminado correctamente' });
+    } catch (error) {
+        console.error('Error deleting podcast:', error);
+        res.status(500).json({ message: 'Error al eliminar el podcast' });
+    }
+});
 
 app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);

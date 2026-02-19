@@ -11,6 +11,7 @@ import Media from '../server/models/Media.js';
 import User from '../server/models/User.js';
 import Game from '../server/models/Game.js';
 import Video from '../server/models/Video.js';
+import Podcast from '../server/models/Podcast.js';
 import { protect, admin } from '../server/middleware/authMiddleware.js';
 
 dotenv.config();
@@ -420,6 +421,96 @@ app.delete('/api/videos/:id', protect, admin, async (req, res) => {
   } catch (error) {
     console.error('Error deleting video:', error);
     res.status(500).json({ message: 'Error al eliminar el video' });
+  }
+});
+
+// --- Podcast Routes (Cloudinary) ---
+
+app.get('/api/podcasts', async (req, res) => {
+  try {
+    const podcasts = await Podcast.find().sort({ createdAt: -1 });
+    res.json(podcasts);
+  } catch (error) {
+    res.status(500).json({ message: 'Error fetching podcasts' });
+  }
+});
+
+app.post('/api/podcasts', protect, admin, upload.fields([{ name: 'audio', maxCount: 1 }, { name: 'image', maxCount: 1 }]), async (req, res) => {
+  try {
+    const { title, description } = req.body;
+    
+    let audioUrl = '';
+    let publicId = '';
+    let imageUrl = '';
+    let imagePublicId = '';
+
+    if (req.files && req.files.audio) {
+      const result = await new Promise((resolve, reject) => {
+        const stream = cloudinary.uploader.upload_stream(
+          { folder: 'bytehub/podcasts/audio', resource_type: 'video' },
+          (error, uploaded) => (error ? reject(error) : resolve(uploaded))
+        );
+        stream.end(req.files.audio[0].buffer);
+      });
+      audioUrl = result.secure_url;
+      publicId = result.public_id;
+    } else if (req.body.audioUrl) {
+      audioUrl = req.body.audioUrl;
+    } else {
+      return res.status(400).json({ message: 'El audio es obligatorio (archivo o URL)' });
+    }
+
+    if (req.files && req.files.image) {
+      const result = await new Promise((resolve, reject) => {
+        const stream = cloudinary.uploader.upload_stream(
+          { folder: 'bytehub/podcasts/covers', resource_type: 'image' },
+          (error, uploaded) => (error ? reject(error) : resolve(uploaded))
+        );
+        stream.end(req.files.image[0].buffer);
+      });
+      imageUrl = result.secure_url;
+      imagePublicId = result.public_id;
+    } else if (req.body.imageUrl) {
+        imageUrl = req.body.imageUrl;
+    }
+
+    const podcast = new Podcast({
+      title,
+      description,
+      audioUrl,
+      imageUrl,
+      publicId,
+      imagePublicId
+    });
+
+    const createdPodcast = await podcast.save();
+    res.status(201).json(createdPodcast);
+  } catch (error) {
+    console.error('Error creating podcast:', error);
+    res.status(500).json({ message: 'Error al crear el podcast' });
+  }
+});
+
+app.delete('/api/podcasts/:id', protect, admin, async (req, res) => {
+  try {
+    const podcast = await Podcast.findById(req.params.id);
+
+    if (!podcast) {
+      return res.status(404).json({ message: 'Podcast no encontrado' });
+    }
+
+    if (podcast.publicId) {
+      try { await cloudinary.uploader.destroy(podcast.publicId, { resource_type: 'video' }); } catch {}
+    }
+    if (podcast.imagePublicId) {
+        try { await cloudinary.uploader.destroy(podcast.imagePublicId); } catch {}
+    }
+
+    await Podcast.deleteOne({ _id: req.params.id });
+    res.json({ message: 'Podcast eliminado correctamente' });
+  } catch (error) {
+    console.error('Error deleting podcast:', error);
+    res.status(500).json({ message: 'Error al eliminar el podcast' });
   }
 });
 
