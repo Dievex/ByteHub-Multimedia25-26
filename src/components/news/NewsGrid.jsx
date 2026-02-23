@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams, Link } from "react-router-dom";
 import { NewsCard } from "./NewsCard";
 import { API_URL } from "../../config";
 
-export function NewsGrid() {
+export function NewsGrid({ limit }) {
   const [news, setNews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchParams] = useSearchParams();
@@ -63,6 +63,8 @@ export function NewsGrid() {
           n.category?.toLowerCase().includes(query.toLowerCase()),
       )
     : news;
+
+  const displayed = limit ? filtered.slice(0, limit) : filtered;
 
   if (loading) {
     return (
@@ -124,10 +126,25 @@ export function NewsGrid() {
 
       {/* Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 stagger-children">
-        {filtered.map((item) => (
+        {displayed.map((item) => (
           <NewsCard key={item._id || item.id} news={item} />
         ))}
       </div>
+
+      {/* Ver todas button */}
+      {limit && filtered.length > limit && (
+        <div className="mt-10 text-center">
+          <Link
+            to="/news"
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-surface border border-border text-text-secondary hover:text-text hover:border-text-tertiary transition-colors text-sm font-medium"
+          >
+            Ver todas las noticias
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+          </Link>
+        </div>
+      )}
     </section>
   );
 }
