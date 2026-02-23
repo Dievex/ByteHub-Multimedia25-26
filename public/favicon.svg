@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
   <rect width="32" height="32" rx="6" fill="#050505"/>
-  <rect x="1" y="1" width="30" height="30" rx="5" fill="none" stroke="#06b6d4" stroke-opacity="0.3" stroke-width="1"/>
-  <text x="16" y="22" text-anchor="middle" font-family="monospace" font-weight="700" font-size="16" fill="#06b6d4">&gt;_</text>
+  <rect x="1" y="1" width="30" height="30" rx="5" fill="none" stroke="#d97706" stroke-opacity="0.3" stroke-width="1"/>
+  <text x="16" y="22" text-anchor="middle" font-family="monospace" font-weight="700" font-size="16" fill="#d97706">&gt;_</text>
 </svg>

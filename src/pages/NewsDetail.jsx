@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, Trash2, Edit, Calendar, Tag } from "lucide-react";
+import { ArrowLeft, Trash2, Edit, Calendar } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { API_URL } from "../config";
 
@@ -70,9 +70,12 @@ export function NewsDetail() {
   if (!news) return null;
 
   return (
-    <article className="animate-fade-in">
+    <article className="animate-fade-in -mt-16">
       {/* Hero Image */}
-      <div className="w-full h-[50vh] max-h-[450px] relative">
+      <div
+        className="w-full h-[50vh] max-h-[450px] relative"
+        style={{ maskImage: "linear-gradient(to bottom, black 45%, transparent 100%)", WebkitMaskImage: "linear-gradient(to bottom, black 45%, transparent 100%)" }}
+      >
         {(() => {
           const broken =
             news.image?.startsWith("http://localhost") ||
@@ -88,8 +91,7 @@ export function NewsDetail() {
         />
           );
         })()}
-        <div className="absolute inset-0 bg-bg/70" />
-        <div className="absolute inset-0 bg-linear-to-t from-bg via-transparent to-bg/40" />
+        <div className="absolute inset-0 bg-bg/30" />
         <div className="absolute inset-0 noise" />
       </div>
 
@@ -127,8 +129,7 @@ export function NewsDetail() {
 
         {/* Meta */}
         <div className="flex flex-wrap items-center gap-3 mb-4">
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-accent bg-accent-subtle border border-accent/20 px-2.5 py-1 rounded-md">
-            <Tag className="h-3 w-3" strokeWidth={2} />
+          <span className="text-[10px] uppercase tracking-[0.15em] text-accent font-medium">
             {news.category}
           </span>
           <span className="inline-flex items-center gap-1.5 text-xs text-text-tertiary">
@@ -138,7 +139,7 @@ export function NewsDetail() {
         </div>
 
         {/* Title */}
-        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-text leading-tight tracking-tight mb-6">
+        <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl text-text leading-tight mb-6">
           {news.title}
         </h1>
 
@@ -151,14 +152,18 @@ export function NewsDetail() {
 
         {/* Body */}
         <div
-          className="prose prose-invert prose-sm sm:prose-base max-w-none
+          className="prose prose-sm sm:prose-base max-w-none
           prose-headings:font-semibold prose-headings:text-text prose-headings:tracking-tight
           prose-p:text-text-secondary prose-p:leading-relaxed
           prose-a:text-accent prose-a:no-underline hover:prose-a:underline
           prose-strong:text-text prose-strong:font-semibold
+          prose-li:text-text-secondary
+          prose-ol:text-text-secondary
+          prose-ul:text-text-secondary
           prose-img:rounded-lg prose-img:border prose-img:border-border
           prose-blockquote:border-accent/40 prose-blockquote:text-text-secondary
           prose-code:text-accent prose-code:bg-surface prose-code:px-1 prose-code:py-0.5 prose-code:rounded prose-code:text-sm
+          prose-hr:border-border
           mb-16
         "
         >

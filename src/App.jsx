@@ -1,6 +1,7 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { Navbar } from "./components/layout/Navbar";
 import { Footer } from "./components/layout/Footer";
+import { ScrollToTop } from "./components/ScrollToTop";
 import { Home } from "./pages/Home";
 import { News } from "./pages/News";
 import { NewsDetail } from "./pages/NewsDetail";
@@ -15,8 +16,11 @@ function App() {
   return (
     <Router>
       <div className="min-h-screen bg-bg text-text font-sans flex flex-col">
+        <ScrollToTop />
         <Navbar />
-        <main className="flex-grow">
+        {/* pt-16 (64px) = compensación del navbar pill fixed.
+            Páginas con hero imagen añaden -mt-16 para que la imagen empiece bajo el cristal */}
+        <main className="flex-grow pt-16">
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/news" element={<News />} />
