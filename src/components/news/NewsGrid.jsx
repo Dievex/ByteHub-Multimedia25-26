@@ -54,7 +54,6 @@ export function NewsGrid({ limit }) {
       });
   }, []);
 
-  // Filter by search query
   const filtered = query
     ? news.filter(
         (n) =>
@@ -69,20 +68,20 @@ export function NewsGrid({ limit }) {
   if (loading) {
     return (
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="border-b border-border pb-3 mb-10">
+          <div className="skeleton h-2 w-20 mb-2" />
+          <div className="skeleton h-7 w-48" />
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10">
           {[1, 2, 3].map((i) => (
-            <div
-              key={i}
-              className="bg-surface border border-border rounded-lg overflow-hidden"
-            >
+            <div key={i} className="pb-5 border-b border-border">
               <div
-                className="skeleton w-full"
+                className="skeleton w-full mb-3"
                 style={{ aspectRatio: "16/9" }}
               />
-              <div className="p-4 space-y-3">
-                <div className="skeleton h-3 w-16" />
+              <div className="space-y-2">
+                <div className="skeleton h-2 w-16" />
                 <div className="skeleton h-5 w-full" />
-                <div className="skeleton h-4 w-3/4" />
                 <div className="skeleton h-3 w-20" />
               </div>
             </div>
@@ -94,54 +93,61 @@ export function NewsGrid({ limit }) {
 
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 animate-fade-in">
-      {/* Section header */}
-      <div className="flex items-end justify-between mb-8">
-        <div>
-          {query ? (
-            <>
-              <p className="text-sm text-text-tertiary mb-1">Resultados para</p>
-              <h2 className="text-2xl sm:text-3xl font-semibold text-text tracking-tight">
-                &ldquo;{query}&rdquo;
-              </h2>
-            </>
-          ) : (
-            <h2 className="text-2xl sm:text-3xl font-semibold text-text tracking-tight">
-              Últimas Noticias
+
+      {/* Cabecera — rubric editorial */}
+      <div className="border-b border-border pb-3 mb-10">
+        {query ? (
+          <>
+            <span className="text-[10px] uppercase tracking-[0.2em] text-accent font-medium">
+              Resultados para
+            </span>
+            <h2 className="font-serif text-3xl text-text mt-1">
+              &ldquo;{query}&rdquo;
             </h2>
-          )}
-        </div>
-        <span className="text-xs text-text-tertiary">
-          {filtered.length} {filtered.length === 1 ? "artículo" : "artículos"}
-        </span>
+          </>
+        ) : (
+          <>
+            <span className="text-[10px] uppercase tracking-[0.2em] text-accent font-medium">
+              Edición actual
+            </span>
+            <div className="flex items-end justify-between mt-1">
+              <h2 className="font-serif text-3xl text-text">
+                Últimas Noticias
+              </h2>
+              <span className="text-xs text-text-tertiary mb-0.5">
+                {filtered.length}{" "}
+                {filtered.length === 1 ? "artículo" : "artículos"}
+              </span>
+            </div>
+          </>
+        )}
       </div>
 
-      {/* No results */}
+      {/* Sin resultados */}
       {filtered.length === 0 && (
-        <div className="text-center py-20">
+        <div className="py-16 border-b border-border">
           <p className="text-text-tertiary text-sm">
             No se encontraron noticias{query ? ` para "${query}"` : ""}.
           </p>
         </div>
       )}
 
-      {/* Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 stagger-children">
+      {/* Grid — uniforme, sin tarjeta destacada */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10 stagger-children">
         {displayed.map((item) => (
           <NewsCard key={item._id || item.id} news={item} />
         ))}
       </div>
 
-      {/* Ver todas button */}
+      {/* Ver todas — enlace de texto, sin caja redondeada */}
       {limit && filtered.length > limit && (
-        <div className="mt-10 text-center">
+        <div className="mt-12 flex justify-center">
           <Link
             to="/news"
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-surface border border-border text-text-secondary hover:text-text hover:border-text-tertiary transition-colors text-sm font-medium"
+            className="group inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.12em] font-medium text-text-secondary hover:text-text border border-border hover:border-text-tertiary px-5 py-2.5 no-underline transition-colors"
           >
             Ver todas las noticias
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M5 12h14M12 5l7 7-7 7"/>
-            </svg>
+            <span className="transition-transform group-hover:translate-x-0.5 inline-block">→</span>
           </Link>
         </div>
       )}

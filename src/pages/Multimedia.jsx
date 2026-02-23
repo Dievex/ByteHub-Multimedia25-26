@@ -240,7 +240,7 @@ export function Multimedia() {
                                 className="w-full h-full object-cover"
                             />
                         ) : (
-                            <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-accent/20 to-purple-500/20">
+                            <div className="w-full h-full flex items-center justify-center bg-accent/10">
                                 <Mic className="w-20 h-20 text-accent opacity-50" />
                             </div>
                         )}

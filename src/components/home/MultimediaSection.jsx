@@ -3,67 +3,77 @@ import { Play, ArrowRight, Mic } from "lucide-react";
 
 export function MultimediaSection() {
   return (
-    <section className="py-20 bg-elevated border-y border-border relative overflow-hidden">
-      <div className="absolute inset-0 noise opacity-50" />
-      
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          
-           {/* Visual Content - Order 1 on mobile, Order 2 on desktop to alternate layout */}
-           <Link to="/multimedia" className="relative group block cursor-pointer lg:order-2">
-            <div className="absolute -inset-1 bg-gradient-to-r from-purple-600 to-accent rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000"></div>
-            <div className="relative bg-surface border border-border rounded-2xl p-2 shadow-2xl overflow-hidden aspect-video flex items-center justify-center">
-               <div className="w-full h-full flex flex-col items-center justify-center bg-bg/50 relative overflow-hidden group-hover:scale-[1.02] transition-transform duration-700">
-                    {/* Abstract background elements */}
-                    <div className="absolute top-1/4 left-1/4 w-32 h-32 bg-accent/20 rounded-full blur-3xl animate-pulse"></div>
-                    <div className="absolute bottom-1/4 right-1/4 w-40 h-40 bg-purple-500/20 rounded-full blur-3xl animate-pulse delay-700"></div>
-                    
-                    {/* Icons */}
-                    <div className="relative z-10 flex gap-8">
-                        <div className="flex flex-col items-center gap-2 transform group-hover:-translate-y-2 transition-transform duration-500">
-                            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-accent to-accent/60 flex items-center justify-center shadow-lg shadow-accent/20">
-                                <Play className="w-8 h-8 text-white fill-current" />
-                            </div>
-                            <span className="text-xs font-medium text-text-secondary uppercase tracking-wider">Videos</span>
-                        </div>
-                        <div className="flex flex-col items-center gap-2 transform group-hover:translate-y-2 transition-transform duration-500 delay-100">
-                            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-500 to-purple-600/60 flex items-center justify-center shadow-lg shadow-purple-500/20">
-                                <Mic className="w-8 h-8 text-white" />
-                            </div>
-                            <span className="text-xs font-medium text-text-secondary uppercase tracking-wider">Podcasts</span>
-                        </div>
-                    </div>
-               </div>
+    <section className="py-20 border-y border-border">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        {/* Section rubric */}
+        <div className="flex items-center gap-3 mb-12">
+          <div className="w-5 h-[2px] bg-accent shrink-0" />
+          <span className="text-[10px] uppercase tracking-[0.25em] text-accent font-medium">
+            Contenido Exclusivo
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
+
+          {/* Visual — raw rectangle, no glow wrapper, order-2 on desktop */}
+          <Link to="/multimedia" className="group block lg:order-2">
+            <div className="border border-border overflow-hidden aspect-video group-hover:border-accent/30 transition-colors flex items-center justify-center bg-surface">
+              <div className="flex items-center gap-12">
+                <div className="flex flex-col items-center gap-3 transition-transform duration-300 group-hover:-translate-y-1">
+                  <Play
+                    className="w-10 h-10 text-accent"
+                    strokeWidth={1}
+                    fill="currentColor"
+                  />
+                  <span className="text-[10px] uppercase tracking-[0.15em] text-text-tertiary font-medium">
+                    Videos
+                  </span>
+                </div>
+
+                {/* Vertical divider */}
+                <div className="w-px h-14 bg-border" />
+
+                <div className="flex flex-col items-center gap-3 transition-transform duration-300 group-hover:translate-y-1">
+                  <Mic className="w-10 h-10 text-accent" strokeWidth={1} />
+                  <span className="text-[10px] uppercase tracking-[0.15em] text-text-tertiary font-medium">
+                    Podcasts
+                  </span>
+                </div>
+              </div>
             </div>
+            <p className="text-[10px] uppercase tracking-[0.1em] text-text-tertiary mt-2 text-right">
+              Haz clic para ver todo →
+            </p>
           </Link>
 
-          {/* Text Content - Order 2 on mobile, Order 1 on desktop */}
-          <div className="space-y-6 lg:order-1">
-            <div className="inline-flex items-center gap-2 text-xs font-medium text-purple-400 border border-purple-500/30 bg-purple-500/5 px-3 py-1.5 rounded-full">
-              <Play className="h-3 w-3" />
-              Contenido Exclusivo
-            </div>
-            
-            <h2 className="text-4xl md:text-5xl font-bold text-text font-serif leading-tight">
-              Escucha y mira <br />
-              <span className="text-purple-400">nuestras historias</span>
+          {/* Text — order-1 on desktop */}
+          <div className="lg:order-1">
+            <h2 className="font-serif text-4xl md:text-5xl text-text leading-[1.05] mb-6">
+              Escucha y mira
+              <br />
+              <em className="text-accent">nuestras historias</em>
             </h2>
-            
-            <p className="text-lg text-text-secondary leading-relaxed">
-              Disfruta de nuestra selección de contenido multimedia. Desde podcasts con entrevistas exclusivas a desarrolladores hasta videos documentales sobre la historia de tus sagas favoritas. Todo en un solo lugar.
+
+            <p className="text-text-secondary leading-relaxed mb-8 max-w-md">
+              Disfruta de nuestra selección de contenido multimedia. Desde podcasts
+              con entrevistas exclusivas a desarrolladores hasta videos documentales
+              sobre la historia de tus sagas favoritas. Todo en un solo lugar.
             </p>
-            
-            <div className="pt-4">
-              <Link
-                to="/multimedia"
-                className="group inline-flex items-center gap-2 text-white bg-purple-600 hover:bg-purple-700 px-6 py-3 rounded-lg font-medium transition-all hover:shadow-[0_0_20px_rgba(147,51,234,0.3)]"
-              >
-                Ver Multimedia
-                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-              </Link>
-            </div>
+
+            {/* Text-link CTA */}
+            <Link
+              to="/multimedia"
+              className="group inline-flex items-center gap-1.5 text-sm text-text-secondary hover:text-text border-b border-text-tertiary hover:border-text pb-0.5 no-underline transition-colors"
+            >
+              Ver Multimedia
+              <ArrowRight
+                className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5"
+                strokeWidth={1.5}
+              />
+            </Link>
           </div>
-          
+
         </div>
       </div>
     </section>
