@@ -8,7 +8,7 @@ export function Home() {
     <>
       <Hero />
       <MapSection />
-      <NewsGrid />
+      <NewsGrid limit={3} />
       <MultimediaSection />
     </>
   );
