@@ -18,7 +18,7 @@ export function MultimediaSection() {
 
           {/* Visual — raw rectangle, no glow wrapper, order-2 on desktop */}
           <Link to="/multimedia" className="group block lg:order-2">
-            <div className="border border-border overflow-hidden aspect-video group-hover:border-accent/30 transition-colors flex items-center justify-center bg-surface">
+            <div className="border border-border rounded-lg overflow-hidden aspect-video group-hover:border-accent/30 transition-colors flex items-center justify-center bg-surface">
               <div className="flex items-center gap-12">
                 <div className="flex flex-col items-center gap-3 transition-transform duration-300 group-hover:-translate-y-1">
                   <Play

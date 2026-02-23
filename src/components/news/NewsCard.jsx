@@ -14,9 +14,9 @@ export function NewsCard({ news }) {
       to={`/news/${news._id || news.id}`}
       className="group block no-underline"
     >
-      {/* Imagen — sin borde-radius, sin card wrapper */}
+      {/* Imagen */}
       <div
-        className="relative overflow-hidden mb-3"
+        className="relative overflow-hidden mb-3 rounded-lg"
         style={{ aspectRatio: "16/9" }}
       >
         <img
@@ -35,7 +35,7 @@ export function NewsCard({ news }) {
         </span>
 
         {/* Título en serif */}
-        <h3 className="font-serif text-[1rem] text-text group-hover:text-accent leading-snug transition-colors mt-1.5 mb-2">
+        <h3 className="font-serif text-[1.15rem] text-text group-hover:text-accent leading-[1.35] transition-colors mt-2 mb-2.5">
           {news.title}
         </h3>
 

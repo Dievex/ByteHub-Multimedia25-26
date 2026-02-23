@@ -49,7 +49,7 @@ export function MapSection() {
 
           {/* Map — raw rectangle, no glow card wrapper */}
           <Link to="/map" className="group block">
-            <div className="border border-border overflow-hidden aspect-video group-hover:border-accent/30 transition-colors">
+            <div className="border border-border rounded-lg overflow-hidden aspect-video group-hover:border-accent/30 transition-colors">
               <div className="w-full h-full pointer-events-none">
                 <ComposableMap
                   projectionConfig={{ scale: 160, center: [0, 15] }}
