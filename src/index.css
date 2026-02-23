@@ -44,10 +44,14 @@
   --font-sans: "Geist", system-ui, -apple-system, sans-serif;
   --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
 
-  /* --- Radius --- */
+  /* --- Radius system ---
+     rounded-md  (0.375rem) → inputs, botones, badges
+     rounded-lg  (0.5rem)   → imágenes, bloques visuales de sección
+     rounded-xl  (0.75rem)  → cards grandes, modales, login
+     rounded-full           → elementos circulares, pill navbar */
   --radius-sm: 0.375rem;
   --radius-md: 0.5rem;
-  --radius-lg: 0.625rem;
+  --radius-lg: 0.5rem;
   --radius-xl: 0.75rem;
 }
 
