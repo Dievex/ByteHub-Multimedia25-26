@@ -84,7 +84,6 @@ export function Navbar() {
   }, []);
 
   const navLinks = [
-    { to: "/", label: "Inicio" },
     { to: "/news", label: "Noticias" },
     { to: "/map", label: "Mapa" },
     { to: "/multimedia", label: "Multimedia" },
@@ -99,13 +98,13 @@ export function Navbar() {
       }`}
     >
       {/* Espacio de respiro entre el pill y los bordes de la pantalla */}
-      <div className="px-4 sm:px-6 py-3">
+      <div className="px-4 sm:px-6 py-5">
         {/* El pill flotante con Liquid Glass */}
-        <nav className="liquid-glass-pill max-w-5xl mx-auto flex items-center justify-between h-12 px-5">
+        <nav className="liquid-glass-pill max-w-5xl mx-auto flex items-center justify-between h-14 px-6">
 
           {/* Logo — nombre en serif, sin caja de icono */}
           <Link to="/" className="no-underline shrink-0">
-            <span className="font-serif text-xl text-text tracking-tight leading-none">
+            <span className="font-serif text-2xl text-text tracking-tight leading-none">
               ByteHub
             </span>
           </Link>
@@ -116,7 +115,7 @@ export function Navbar() {
               <Link
                 key={to}
                 to={to}
-                className="text-[10.5px] uppercase tracking-[0.12em] font-medium text-text-secondary hover:text-text no-underline transition-colors"
+                className="text-[12px] uppercase tracking-[0.12em] font-medium text-text-secondary hover:text-text no-underline transition-colors"
               >
                 {label}
               </Link>
@@ -165,9 +164,9 @@ export function Navbar() {
               title={theme === "dark" ? "Modo claro" : "Modo oscuro"}
             >
               {theme === "dark" ? (
-                <Sun className="h-4 w-4" strokeWidth={1.5} />
+                <Sun className="h-[18px] w-[18px]" strokeWidth={1.5} />
               ) : (
-                <Moon className="h-4 w-4" strokeWidth={1.5} />
+                <Moon className="h-[18px] w-[18px]" strokeWidth={1.5} />
               )}
             </button>
 
@@ -176,7 +175,7 @@ export function Navbar() {
               className="text-text-tertiary hover:text-text bg-transparent border-none cursor-pointer p-1 transition-colors"
               title="Buscar"
             >
-              <Search className="h-4 w-4" strokeWidth={1.5} />
+              <Search className="h-[18px] w-[18px]" strokeWidth={1.5} />
             </button>
 
             {/* Hamburger — solo mobile */}
@@ -185,9 +184,9 @@ export function Navbar() {
               className="md:hidden text-text-secondary hover:text-text bg-transparent border-none p-1 cursor-pointer transition-colors"
             >
               {isMenuOpen ? (
-                <X className="h-4.5 w-4.5" strokeWidth={1.5} />
+                <X className="h-5 w-5" strokeWidth={1.5} />
               ) : (
-                <Menu className="h-4.5 w-4.5" strokeWidth={1.5} />
+                <Menu className="h-5 w-5" strokeWidth={1.5} />
               )}
             </button>
           </div>

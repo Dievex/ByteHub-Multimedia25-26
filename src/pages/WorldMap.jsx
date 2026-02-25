@@ -1,5 +1,10 @@
 import { useState, useEffect } from "react";
-import { ComposableMap, Geographies, Geography, ZoomableGroup } from "react-simple-maps";
+import {
+  ComposableMap,
+  Geographies,
+  Geography,
+  ZoomableGroup,
+} from "react-simple-maps";
 import { X, Plus, Trash2, MapPin, Pencil } from "lucide-react";
 import { API_URL } from "../config";
 
@@ -9,24 +14,33 @@ const GameCard = ({ game, isAdmin, onDelete, onEdit }) => {
   const [isExpanded, setIsExpanded] = useState(false);
 
   return (
-    <div 
+    <div
       className="bg-bg/50 border border-border rounded-lg p-4 flex gap-4 hover:border-accent/30 transition-colors group cursor-pointer"
       onClick={() => setIsExpanded(!isExpanded)}
     >
       <img
-        src={game.image && game.image.startsWith('http') ? game.image : `${API_URL}${game.image}`}
+        src={
+          game.image && game.image.startsWith("http")
+            ? game.image
+            : `${API_URL}${game.image}`
+        }
         alt={game.title}
         className="w-24 h-32 object-cover rounded-md bg-surface flex-shrink-0"
         onError={(e) => {
-          e.target.onerror = null; 
-          e.target.src = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgMjQgMzIiIGZpbGw9IiMxYTFhMWEiPjxyZWN0IHdpZHRoPSIyNCIgaGVpZ2h0PSIzMiIgZmlsbD0iIzFhMWExYSIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAsIDQpIj48cGF0aCBkPSJNMiAxMmMwLTQgMy03IDctN2g2YzQgMCA3IDMgNyA3IDAgMi41LTEuNSA0LjUtMy41IDUuNWwtMS41LjVWMTdjMCAxLjUtMS41IDMtMyAzSDljLTEuNSAwLTMtMS41LTMtM3YtMWwtMS41LS41QzMuNSAxNSAyLjUgMTMuNSAyIDEyeiIgc3Ryb2tlPSIjNTI1MjUyIiBzdHJva2Utd2lkdGg9IjEuNSIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik02IDExaDQiIHN0cm9rZT0iIzUyNTI1MiIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik04IDl2NCIgc3Ryb2tlPSIjNTI1MjUyIiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMTUiIGN5PSIxMiIgcj0iMS41IiBmaWxsPSIjNTI1MjUyIi8+PGNpcmNsZSBjeD0iMTgiIGN5PSIxMCIgcj0iMS41IiBmaWxsPSIjNTI1MjUyIi8+PHBhdGggZD0iTTEyIDV2MyIgc3Ryb2tlPSIjNTI1MjUyIiBzdHJva2Utd2lkdGg9IjEuNSIvPjwvZz48L3N2Zz4=';
+          e.target.onerror = null;
+          e.target.src =
+            "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgMjQgMzIiIGZpbGw9IiMxYTFhMWEiPjxyZWN0IHdpZHRoPSIyNCIgaGVpZ2h0PSIzMiIgZmlsbD0iIzFhMWExYSIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAsIDQpIj48cGF0aCBkPSJNMiAxMmMwLTQgMy03IDctN2g2YzQgMCA3IDMgNyA3IDAgMi41LTEuNSA0LjUtMy41IDUuNWwtMS41LjVWMTdjMCAxLjUtMS41IDMtMyAzSDljLTEuNSAwLTMtMS41LTMtM3YtMWwtMS41LS41QzMuNSAxNSAyLjUgMTMuNSAyIDEyeiIgc3Ryb2tlPSIjNTI1MjUyIiBzdHJva2Utd2lkdGg9IjEuNSIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik02IDExaDQiIHN0cm9rZT0iIzUyNTI1MiIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik04IDl2NCIgc3Ryb2tlPSIjNTI1MjUyIiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMTUiIGN5PSIxMiIgcj0iMS41IiBmaWxsPSIjNTI1MjUyIi8+PGNpcmNsZSBjeD0iMTgiIGN5PSIxMCIgcj0iMS41IiBmaWxsPSIjNTI1MjUyIi8+PHBhdGggZD0iTTEyIDV2MyIgc3Ryb2tlPSIjNTI1MjUyIiBzdHJva2Utd2lkdGg9IjEuNSIvPjwvZz48L3N2Zz4=";
         }}
       />
       <div className="flex-grow">
         <div className="flex justify-between items-start">
           <div>
-              <h3 className="text-xl font-bold text-text group-hover:text-accent transition-colors">{game.title}</h3>
-              <p className="text-sm text-text-tertiary mb-2">{game.developer} • {game.releaseDate}</p>
+            <h3 className="text-xl font-bold text-text group-hover:text-accent transition-colors">
+              {game.title}
+            </h3>
+            <p className="text-sm text-text-tertiary mb-2">
+              {game.developer} • {game.releaseDate}
+            </p>
           </div>
           {isAdmin && (
             <div className="flex gap-2">
@@ -53,7 +67,11 @@ const GameCard = ({ game, isAdmin, onDelete, onEdit }) => {
             </div>
           )}
         </div>
-        <p className={`text-text-secondary text-sm ${isExpanded ? '' : 'line-clamp-3'}`}>{game.description}</p>
+        <p
+          className={`text-text-secondary text-sm ${isExpanded ? "" : "line-clamp-3"}`}
+        >
+          {game.description}
+        </p>
       </div>
     </div>
   );
@@ -75,15 +93,6 @@ export function WorldMap() {
   });
   const [previewImage, setPreviewImage] = useState(null);
 
-  useEffect(() => {
-    fetchGames();
-    const userInfo = localStorage.getItem("userInfo");
-    if (userInfo) {
-      const user = JSON.parse(userInfo);
-      setIsAdmin(user.isAdmin);
-    }
-  }, []);
-
   const fetchGames = async () => {
     try {
       const response = await fetch(`${API_URL}/api/games`);
@@ -94,15 +103,25 @@ export function WorldMap() {
     }
   };
 
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchGames();
+    const userInfo = localStorage.getItem("userInfo");
+    if (userInfo) {
+      const user = JSON.parse(userInfo);
+      setIsAdmin(user.isAdmin);
+    }
+  }, []);
+
   const handleCountryClick = (geo) => {
     const { name, iso_a3 } = geo.properties; // Check if your topojson has iso_a3 or try to match by name
-    // Usually name is safer for display, but code is better for storage. 
+    // Usually name is safer for display, but code is better for storage.
     // Let's use name for now as it's easier to match if the topojson properties vary.
     // Actually standard topojson has NAME and ISO_A3.
-    
+
     // Let's use name as the key for simplicity in display, but we should store consistent values.
     // I will use the country name from the map properties.
-    
+
     setSelectedCountry({ name, code: iso_a3 });
     setIsModalOpen(true);
     setIsAddMode(false);
@@ -117,7 +136,11 @@ export function WorldMap() {
       releaseDate: game.releaseDate,
       image: null,
     });
-    setPreviewImage(game.image && game.image.startsWith('http') ? game.image : `${API_URL}${game.image}`);
+    setPreviewImage(
+      game.image && game.image.startsWith("http")
+        ? game.image
+        : `${API_URL}${game.image}`,
+    );
     setEditingGameId(game._id);
     setIsAddMode(true);
   };
@@ -127,7 +150,7 @@ export function WorldMap() {
     if (!selectedCountry) return;
 
     // Image is now optional
-    /* 
+    /*
     if (!formData.image) {
       alert("La imagen es obligatoria. Por favor selecciona una imagen.");
       return;
@@ -148,10 +171,10 @@ export function WorldMap() {
     }
 
     try {
-      const url = editingGameId 
+      const url = editingGameId
         ? `${API_URL}/api/games/${editingGameId}`
         : `${API_URL}/api/games`;
-      
+
       const method = editingGameId ? "PUT" : "POST";
 
       const response = await fetch(url, {
@@ -183,7 +206,12 @@ export function WorldMap() {
         });
         setPreviewImage(null);
       } else {
-        alert(responseData.message || (editingGameId ? "Error al actualizar el videojuego" : "Error al añadir el videojuego"));
+        alert(
+          responseData.message ||
+            (editingGameId
+              ? "Error al actualizar el videojuego"
+              : "Error al añadir el videojuego"),
+        );
       }
     } catch (error) {
       console.error("Error saving game:", error);
@@ -192,7 +220,8 @@ export function WorldMap() {
   };
 
   const handleDeleteGame = async (id) => {
-    if (!window.confirm("¿Estás seguro de que quieres eliminar este juego?")) return;
+    if (!window.confirm("¿Estás seguro de que quieres eliminar este juego?"))
+      return;
 
     const userInfo = JSON.parse(localStorage.getItem("userInfo"));
     const token = userInfo?.token;
@@ -216,27 +245,36 @@ export function WorldMap() {
   };
 
   const countryGames = games.filter(
-    (game) => game.country === selectedCountry?.name || game.country === selectedCountry?.code
+    (game) =>
+      game.country === selectedCountry?.name ||
+      game.country === selectedCountry?.code,
   );
 
   return (
     <div className="container mx-auto px-4 py-8 min-h-screen">
       <div className="mb-8 text-center">
-        <h1 className="text-3xl font-bold text-text mb-2">Mapa Interactivo de Videojuegos</h1>
+        <h1 className="text-3xl font-bold text-text mb-2">
+          Mapa Interactivo de Videojuegos
+        </h1>
         <p className="text-text-secondary">
-          Explora el mundo y descubre los videojuegos desarrollados en cada país.
+          Explora el mundo y descubre los videojuegos desarrollados en cada
+          país.
         </p>
       </div>
 
       <div className="bg-surface border border-border rounded-xl overflow-hidden shadow-lg h-[600px] relative">
-        <ComposableMap projectionConfig={{ scale: 147 }} className="w-full h-full">
+        <ComposableMap
+          projectionConfig={{ scale: 147 }}
+          className="w-full h-full"
+        >
           <ZoomableGroup>
             <Geographies geography={geoUrl}>
               {({ geographies }) =>
                 geographies.map((geo) => {
-                  const isSelected = selectedCountry?.name === geo.properties.name;
-                  const hasGames = games.some(g => g.country === geo.properties.name);
-                  
+                  const hasGames = games.some(
+                    (g) => g.country === geo.properties.name,
+                  );
+
                   return (
                     <Geography
                       key={geo.rsmKey}
@@ -276,14 +314,15 @@ export function WorldMap() {
       {isModalOpen && selectedCountry && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
           <div className="bg-surface border border-border rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto flex flex-col shadow-2xl animate-slide-up">
-            
             {/* Header */}
             <div className="p-6 border-b border-border flex items-center justify-between sticky top-0 bg-surface z-10">
               <div className="flex items-center gap-3">
                 <MapPin className="text-accent w-6 h-6" />
-                <h2 className="text-2xl font-bold text-text">{selectedCountry.name}</h2>
+                <h2 className="text-2xl font-bold text-text">
+                  {selectedCountry.name}
+                </h2>
               </div>
-              <button 
+              <button
                 onClick={() => {
                   setIsModalOpen(false);
                   setIsAddMode(false);
@@ -312,7 +351,10 @@ export function WorldMap() {
                   }}
                   className="w-full mb-6 py-3 px-4 bg-accent/10 border border-accent/20 hover:bg-accent/20 text-accent rounded-lg flex items-center justify-center gap-2 transition-all group"
                 >
-                  <Plus size={20} className="group-hover:scale-110 transition-transform" />
+                  <Plus
+                    size={20}
+                    className="group-hover:scale-110 transition-transform"
+                  />
                   Añadir Videojuego a {selectedCountry.name}
                 </button>
               )}
@@ -320,68 +362,96 @@ export function WorldMap() {
               {isAddMode ? (
                 <form onSubmit={handleAddGame} className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-text-secondary mb-1">Título</label>
+                    <label className="block text-sm font-medium text-text-secondary mb-1">
+                      Título
+                    </label>
                     <input
                       type="text"
                       required
                       className="w-full px-3 py-2 bg-bg border border-border rounded-md text-text focus:border-accent outline-none"
                       value={formData.title}
-                      onChange={(e) => setFormData({...formData, title: e.target.value})}
+                      onChange={(e) =>
+                        setFormData({ ...formData, title: e.target.value })
+                      }
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-text-secondary mb-1">Desarrollador</label>
+                    <label className="block text-sm font-medium text-text-secondary mb-1">
+                      Desarrollador
+                    </label>
                     <input
                       type="text"
                       required
                       className="w-full px-3 py-2 bg-bg border border-border rounded-md text-text focus:border-accent outline-none"
                       value={formData.developer}
-                      onChange={(e) => setFormData({...formData, developer: e.target.value})}
+                      onChange={(e) =>
+                        setFormData({ ...formData, developer: e.target.value })
+                      }
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-text-secondary mb-1">Fecha de Lanzamiento</label>
+                    <label className="block text-sm font-medium text-text-secondary mb-1">
+                      Fecha de Lanzamiento
+                    </label>
                     <input
                       type="text"
                       placeholder="Ej: 2023, 12 Mayo 2024"
                       className="w-full px-3 py-2 bg-bg border border-border rounded-md text-text focus:border-accent outline-none"
                       value={formData.releaseDate}
-                      onChange={(e) => setFormData({...formData, releaseDate: e.target.value})}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          releaseDate: e.target.value,
+                        })
+                      }
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-text-secondary mb-1">Descripción</label>
+                    <label className="block text-sm font-medium text-text-secondary mb-1">
+                      Descripción
+                    </label>
                     <textarea
                       required
                       className="w-full px-3 py-2 bg-bg border border-border rounded-md text-text focus:border-accent outline-none min-h-[100px]"
                       value={formData.description}
-                      onChange={(e) => setFormData({...formData, description: e.target.value})}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          description: e.target.value,
+                        })
+                      }
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-text-secondary mb-1">Imagen</label>
+                    <label className="block text-sm font-medium text-text-secondary mb-1">
+                      Imagen
+                    </label>
                     <div className="flex items-center gap-4">
-                        <label className="cursor-pointer bg-white/5 border border-white/10 hover:bg-white/10 px-4 py-2 rounded-lg text-sm text-text-secondary transition-colors">
-                            Seleccionar archivo
-                            <input
-                                type="file"
-                                accept="image/*"
-                                className="hidden"
-                                onChange={(e) => {
-                                    const file = e.target.files[0];
-                                    if (file) {
-                                        setFormData({...formData, image: file});
-                                        setPreviewImage(URL.createObjectURL(file));
-                                    }
-                                }}
-                            />
-                        </label>
-                        {previewImage && (
-                            <img src={previewImage} alt="Preview" className="h-12 w-12 object-cover rounded-md border border-white/10" />
-                        )}
+                      <label className="cursor-pointer bg-white/5 border border-white/10 hover:bg-white/10 px-4 py-2 rounded-lg text-sm text-text-secondary transition-colors">
+                        Seleccionar archivo
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) => {
+                            const file = e.target.files[0];
+                            if (file) {
+                              setFormData({ ...formData, image: file });
+                              setPreviewImage(URL.createObjectURL(file));
+                            }
+                          }}
+                        />
+                      </label>
+                      {previewImage && (
+                        <img
+                          src={previewImage}
+                          alt="Preview"
+                          className="h-12 w-12 object-cover rounded-md border border-white/10"
+                        />
+                      )}
                     </div>
                   </div>
-                  
+
                   <div className="flex gap-3 pt-4">
                     <button
                       type="button"
@@ -413,18 +483,23 @@ export function WorldMap() {
                 <div className="grid gap-4">
                   {countryGames.length > 0 ? (
                     countryGames.map((game) => (
-                      <GameCard 
-                        key={game._id} 
-                        game={game} 
-                        isAdmin={isAdmin} 
+                      <GameCard
+                        key={game._id}
+                        game={game}
+                        isAdmin={isAdmin}
                         onDelete={handleDeleteGame}
                         onEdit={handleEditGame}
                       />
                     ))
                   ) : (
                     <div className="text-center py-12 text-text-tertiary">
-                      <p className="mb-2">No hay juegos registrados en {selectedCountry.name} todavía.</p>
-                      {isAdmin && <p className="text-sm">¡Sé el primero en añadir uno!</p>}
+                      <p className="mb-2">
+                        No hay juegos registrados en {selectedCountry.name}{" "}
+                        todavía.
+                      </p>
+                      {isAdmin && (
+                        <p className="text-sm">¡Sé el primero en añadir uno!</p>
+                      )}
                     </div>
                   )}
                 </div>
