@@ -4,7 +4,7 @@ import { Play, ArrowRight, Mic } from "lucide-react";
 export function MultimediaSection() {
   return (
     <section className="py-20 border-y border-border">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="page-container">
 
         {/* Section rubric */}
         <div className="flex items-center gap-3 mb-12">

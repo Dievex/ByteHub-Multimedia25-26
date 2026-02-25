@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Users, Linkedin } from 'lucide-react'
+import { Linkedin } from 'lucide-react'
 
 export function About() {
   const team = useMemo(() => [
@@ -71,10 +71,10 @@ export function About() {
 
   return (
     <div className="min-h-screen">
-      <section className="pt-16 pb-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div className="flex items-center gap-3 mb-4">
-          <Users className="h-6 w-6 text-accent" strokeWidth={1.5} />
-          <h1 className="text-4xl md:text-5xl font-serif text-text">Quiénes Somos</h1>
+      <section className="page-container pt-16 pb-10">
+        <div className="border-b border-border pb-3 mb-6">
+          <span className="text-[10px] uppercase tracking-[0.2em] text-accent font-medium">Equipo</span>
+          <h1 className="font-serif text-3xl text-text mt-1">Quiénes Somos</h1>
         </div>
         <p className="text-text-secondary max-w-3xl leading-relaxed">
           ByteHub es un proyecto creado por cinco entusiastas del gaming y la cultura digital. Contamos historias,
@@ -82,7 +82,7 @@ export function About() {
         </p>
       </section>
 
-      <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <section className="page-container">
         <div className="relative overflow-hidden rounded-xl border border-border">
           <img
             src="/media/FotoEquipo.jpeg"
@@ -98,7 +98,7 @@ export function About() {
         </div>
       </section>
 
-      <section className="py-14 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <section className="page-container py-14">
         <h2 className="text-2xl font-serif text-text mb-8 border-l-2 border-accent pl-4">Integrantes</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {team.map((member) => (

@@ -1,13 +1,36 @@
 import { useState, useEffect } from "react";
 import { useSearchParams, Link } from "react-router-dom";
+import { Plus } from "lucide-react";
 import { NewsCard } from "./NewsCard";
 import { API_URL } from "../../config";
+
+function AddNewsCard() {
+  return (
+    <Link to="/upload" className="group block no-underline">
+      <div
+        className="relative overflow-hidden mb-3 rounded-lg border-2 border-dashed border-border group-hover:border-accent flex items-center justify-center transition-colors"
+        style={{ aspectRatio: "16/9" }}
+      >
+        <Plus className="h-8 w-8 text-text-tertiary group-hover:text-accent transition-colors" strokeWidth={1.5} />
+      </div>
+      <div className="pb-5 border-b border-border">
+        <span className="text-[10px] uppercase tracking-[0.15em] text-text-tertiary font-medium">
+          Nueva entrada
+        </span>
+        <h3 className="font-serif text-[1.15rem] text-text-tertiary group-hover:text-accent leading-[1.35] transition-colors mt-2 mb-2.5">
+          Añadir noticia
+        </h3>
+      </div>
+    </Link>
+  );
+}
 
 export function NewsGrid({ limit }) {
   const [news, setNews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchParams] = useSearchParams();
   const query = searchParams.get("q") || "";
+  const isAdmin = JSON.parse(localStorage.getItem("userInfo") || "null")?.isAdmin;
 
   useEffect(() => {
     fetch(`${API_URL}/api/news`)
@@ -67,7 +90,7 @@ export function NewsGrid({ limit }) {
 
   if (loading) {
     return (
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <section className="page-container py-16">
         <div className="border-b border-border pb-3 mb-10">
           <div className="skeleton h-2 w-20 mb-2" />
           <div className="skeleton h-7 w-48" />
@@ -92,14 +115,14 @@ export function NewsGrid({ limit }) {
   }
 
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 animate-fade-in">
+    <section className="page-container py-16 animate-fade-in">
 
       {/* Cabecera — rubric editorial */}
       <div className="border-b border-border pb-3 mb-10">
         {query ? (
           <>
             <span className="text-[10px] uppercase tracking-[0.2em] text-accent font-medium">
-              Resultados para
+              Búsqueda
             </span>
             <h2 className="font-serif text-3xl text-text mt-1">
               &ldquo;{query}&rdquo;
@@ -134,6 +157,7 @@ export function NewsGrid({ limit }) {
 
       {/* Grid — uniforme, sin tarjeta destacada */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10 stagger-children">
+        {isAdmin && !limit && !query && <AddNewsCard />}
         {displayed.map((item) => (
           <NewsCard key={item._id || item.id} news={item} />
         ))}

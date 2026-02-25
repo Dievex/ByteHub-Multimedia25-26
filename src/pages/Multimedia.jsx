@@ -165,52 +165,51 @@ export function Multimedia() {
   };
 
   return (
-    <div className="min-h-screen pt-20 pb-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto">
-        <div className="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
-          <div>
-            <h1 className="text-3xl font-bold text-text mb-2">Multimedia</h1>
-            <p className="text-text-secondary">
-              Galería de videos y podcasts de la comunidad
-            </p>
-          </div>
+    <div className="min-h-screen">
+      <div className="page-container pt-20 pb-12">
+        <div className="mb-8">
+          <div className="border-b border-border pb-3 mb-6">
+            <span className="text-[10px] uppercase tracking-[0.2em] text-accent font-medium">Multimedia</span>
+            <div className="flex items-end justify-between mt-1">
+              <h1 className="font-serif text-3xl text-text">Videos y Podcasts</h1>
+              <div className="flex gap-3 items-center">
+                {/* Tab Switcher */}
+                <div className="bg-surface border border-border rounded-lg p-1 flex">
+                  <button
+                    onClick={() => setActiveTab("videos")}
+                    className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
+                      activeTab === "videos"
+                        ? "bg-accent text-white shadow-sm"
+                        : "text-text-secondary hover:text-text hover:bg-bg"
+                    }`}
+                  >
+                    Videos
+                  </button>
+                  <button
+                    onClick={() => setActiveTab("podcasts")}
+                    className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
+                      activeTab === "podcasts"
+                        ? "bg-accent text-white shadow-sm"
+                        : "text-text-secondary hover:text-text hover:bg-bg"
+                    }`}
+                  >
+                    Podcasts
+                  </button>
+                </div>
 
-          <div className="flex gap-4 items-center">
-            {/* Tab Switcher */}
-            <div className="bg-surface border border-border rounded-lg p-1 flex">
-              <button
-                onClick={() => setActiveTab("videos")}
-                className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
-                  activeTab === "videos"
-                    ? "bg-accent text-white shadow-sm"
-                    : "text-text-secondary hover:text-text hover:bg-bg"
-                }`}
-              >
-                Videos
-              </button>
-              <button
-                onClick={() => setActiveTab("podcasts")}
-                className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${
-                  activeTab === "podcasts"
-                    ? "bg-accent text-white shadow-sm"
-                    : "text-text-secondary hover:text-text hover:bg-bg"
-                }`}
-              >
-                Podcasts
-              </button>
+                {isAdmin && (
+                  <button
+                    onClick={() => setIsModalOpen(true)}
+                    className="flex items-center gap-2 bg-accent hover:bg-accent-hover text-white px-4 py-2 rounded-lg transition-colors shadow-lg shadow-accent/20"
+                  >
+                    <Plus size={20} />
+                    <span className="hidden sm:inline">
+                      Añadir {activeTab === "videos" ? "Video" : "Podcast"}
+                    </span>
+                  </button>
+                )}
+              </div>
             </div>
-
-            {isAdmin && (
-              <button
-                onClick={() => setIsModalOpen(true)}
-                className="flex items-center gap-2 bg-accent hover:bg-accent-hover text-white px-4 py-2 rounded-lg transition-colors shadow-lg shadow-accent/20"
-              >
-                <Plus size={20} />
-                <span className="hidden sm:inline">
-                  Añadir {activeTab === "videos" ? "Video" : "Podcast"}
-                </span>
-              </button>
-            )}
           </div>
         </div>
 

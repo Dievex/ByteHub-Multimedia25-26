@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
 import {
   motion,
   useMotionValue,
@@ -11,6 +10,134 @@ import {
   useAnimationFrame,
 } from "framer-motion";
 import { API_URL } from "../../config";
+import { GAME_IMAGES } from "./gameImages";
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+
+/** Repite el array hasta tener al menos `min` elementos (para loops sin costura). */
+function pad(images, min = 10) {
+  if (images.length === 0) return [];
+  const out = [];
+  while (out.length < min) out.push(...images);
+  return out;
+}
+
+
+// ─── ImageStrip ───────────────────────────────────────────────────────────────
+
+function ImageStrip({ images, speed = 35, reverse = false }) {
+  const trackRef = useRef(null);
+  const [duration, setDuration] = useState(null);
+
+  const padded = pad(images);
+  const doubled = [...padded, ...padded]; // duplicado para loop sin costura
+
+  // Medimos el ancho real del track para calcular la duración exacta.
+  // CSS animation: va de 0 a -50% del propio ancho (= un ciclo completo).
+  useEffect(() => {
+    if (!trackRef.current) return;
+    const halfW = trackRef.current.scrollWidth / 2;
+    if (halfW > 0) setDuration(halfW / speed);
+  }, [speed]);
+
+  return (
+    <div className="absolute inset-0 overflow-hidden">
+      <div
+        ref={trackRef}
+        className="flex h-full will-change-transform"
+        style={{
+          width: "max-content",
+          gap: "3px",
+          animation: duration
+            ? `${reverse ? "marquee-right" : "marquee-left"} ${duration}s linear infinite`
+            : undefined,
+        }}
+      >
+        {doubled.map((src, i) => (
+          <div key={i} className="shrink-0 h-full aspect-video overflow-hidden">
+            <img
+              src={src}
+              alt=""
+              className="h-full w-full object-cover pointer-events-none select-none"
+              loading="lazy"
+              draggable={false}
+              onError={(e) => {
+                e.currentTarget.style.visibility = "hidden";
+              }}
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── GameImageMarquee (fondo del hero) ────────────────────────────────────────
+
+function GameImageMarquee() {
+  if (GAME_IMAGES.length === 0) return null;
+
+  // Cada fila recibe un tercio exclusivo — nunca se repite la misma imagen en dos filas a la vez
+  const third = Math.ceil(GAME_IMAGES.length / 3);
+  const row1 = GAME_IMAGES.slice(0, third);
+  const row2 = GAME_IMAGES.slice(third, third * 2);
+  const row3 = GAME_IMAGES.slice(third * 2);
+
+  return (
+    <div
+      className="absolute inset-0 z-0 overflow-hidden pointer-events-none"
+      aria-hidden="true"
+    >
+      {/* Tiras de imágenes */}
+      <div className="absolute inset-0 flex flex-col gap-[3px] opacity-[0.22]">
+        {/* Fila 1 — siempre visible */}
+        <div className="flex-1 min-h-0 relative">
+          <ImageStrip images={row1} speed={26} />
+        </div>
+
+        {/* Fila 2 — dirección contraria — siempre visible */}
+        <div className="flex-1 min-h-0 relative">
+          <ImageStrip images={row2} speed={19} reverse />
+        </div>
+
+        {/* Fila 3 */}
+        <div className="flex-1 min-h-0 relative">
+          <ImageStrip images={row3} speed={33} />
+        </div>
+      </div>
+
+      {/* Fade vertical — bg sólido en bordes, transparente en el centro */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background: `linear-gradient(
+            to bottom,
+            var(--color-bg) 0%,
+            transparent 22%,
+            transparent 68%,
+            var(--color-bg) 100%
+          )`,
+        }}
+      />
+
+      {/* Vignette lateral suave */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background: `linear-gradient(
+            to right,
+            var(--color-bg) 0%,
+            transparent 8%,
+            transparent 92%,
+            var(--color-bg) 100%
+          )`,
+        }}
+      />
+    </div>
+  );
+}
+
+// ─── ScrollTicker ─────────────────────────────────────────────────────────────
 
 const FALLBACK_HEADLINES = [
   { id: null, title: "El futuro del Ray Tracing en consolas" },
@@ -31,28 +158,24 @@ function ScrollTicker({ items }) {
     stiffness: 400,
   });
 
-  // Factor de velocidad: clamp:false permite negativos (scroll up → invertir)
   const velocityFactor = useTransform(smoothVelocity, [0, 1000], [0, 5], {
     clamp: false,
   });
 
-  // Skew: las letras se inclinan en la dirección del movimiento
-  // scroll down → inclina derecha (+), scroll up → inclina izquierda (-)
   const skewX = useTransform(smoothVelocity, [-2500, 0, 2500], [-30, 0, 30], {
     clamp: true,
   });
 
-  const directionFactor = useRef(1); // +1 = derecha (normal)
-  const BASE_SPEED = 80; // px/s en reposo
+  const directionFactor = useRef(1);
+  const BASE_SPEED = 80;
 
   useAnimationFrame((_t, delta) => {
     const vf = velocityFactor.get();
 
-    if (vf < 0)
-      directionFactor.current = -1; // scroll arriba → izquierda
-    else if (vf > 0) directionFactor.current = 1; // scroll abajo → derecha
+    if (vf < 0) directionFactor.current = -1;
+    else if (vf > 0) directionFactor.current = 1;
 
-    const baseMove = directionFactor.current * BASE_SPEED * (delta / 1000);
+    const baseMove = directionFactor.current * BASE_SPEED * (Math.min(delta, 100) / 1000);
     const boostedMove = baseMove + baseMove * Math.abs(vf);
 
     const track = trackRef.current;
@@ -61,7 +184,6 @@ function ScrollTicker({ items }) {
       return;
     }
 
-    // Loop sin costura: contenido duplicado, reset en ±halfWidth
     const halfW = track.scrollWidth / 2;
     let next = posX.get() + boostedMove;
     if (next <= -halfW) next += halfW;
@@ -97,6 +219,8 @@ function ScrollTicker({ items }) {
   );
 }
 
+// ─── Hero ─────────────────────────────────────────────────────────────────────
+
 export function Hero() {
   const [headlines, setHeadlines] = useState(FALLBACK_HEADLINES);
 
@@ -114,39 +238,25 @@ export function Hero() {
   }, []);
 
   return (
-    /* min-h-screen = fallback (vh), min-h-svh = móvil moderno (svh, no reflota con la barra de dirección) */
-    <section className="relative -mt-16 min-h-screen flex flex-col">
+    <section className="relative -mt-16 min-h-[100svh] flex flex-col overflow-hidden">
+      {/* Fondo: marquee de imágenes */}
+      <GameImageMarquee />
+
+      {/* Grano analógico sobre las imágenes */}
       <div className="noise absolute inset-0 pointer-events-none z-0" />
 
-      {/* Franja ámbar — se dibuja de izquierda a derecha */}
-      <div className="hero-draw-line h-0.75 bg-accent w-full relative z-10 shrink-0" />
-
-      {/* Contenido central — crece para llenar el espacio entre franja y ticker */}
-      <div className="relative z-10 flex-1 flex flex-col w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Masthead — pt responsive: en móvil justo para el navbar, en desktop con más aire */}
-        <div className="hero-masthead flex items-center pt-24 sm:pt-28 pb-4 border-b border-border gap-3 shrink-0">
-          <div className="w-5 h-0.5 bg-accent shrink-0" />
-          <span className="text-[10px] uppercase tracking-[0.25em] text-accent font-medium">
-            Noticias Gaming
-          </span>
-        </div>
-
-        {/* Titular — crece y centra verticalmente en el espacio restante */}
-        <div className="relative flex-1 flex items-center py-6 sm:py-10">
-          {/* Número fantasma decorativo */}
-          <span
-            aria-hidden="true"
-            className="absolute right-0 bottom-0 font-serif leading-none select-none pointer-events-none hidden lg:block"
-            style={{
-              fontSize: "clamp(10rem, 22vw, 20rem)",
-              color: "var(--color-text)",
-              opacity: 0.055,
-            }}
-          >
-            I
-          </span>
-
-          <h1 className="font-serif text-[clamp(3.2rem,9vw,8rem)] text-text leading-[0.88] max-w-5xl">
+      {/* Titular centrado */}
+      <div className="relative z-10 flex-1 flex items-center justify-center page-container">
+        <div className="flex flex-col items-center gap-2 text-center">
+          <div className="hero-line-wrap">
+            <p
+              className="font-display text-[clamp(3rem,8vw,5.5rem)] leading-none text-text hero-line"
+              style={{ animationDelay: "100ms" }}
+            >
+              ByteHub
+            </p>
+          </div>
+          <h1 className="font-serif text-[clamp(2rem,4.5vw,3.5rem)] text-text leading-[1.15]">
             <span className="hero-line-wrap">
               <span className="hero-line">Noticias y cultura</span>
             </span>
@@ -157,27 +267,9 @@ export function Hero() {
             </span>
           </h1>
         </div>
-
-        {/* CTA strip — pegado al fondo del área de contenido */}
-        <div className="hero-cta border-t border-border pt-5 pb-6 sm:pt-7 sm:pb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4 sm:gap-6 shrink-0">
-          <p className="text-text-secondary text-sm max-w-xs leading-relaxed">
-            Análisis sin filtro. Noticias sin clickbait. Cultura gaming como
-            debe ser.
-          </p>
-          <Link
-            to="/news"
-            className="group inline-flex self-start sm:self-auto items-center gap-1.5 text-sm text-text-secondary hover:text-text border-b border-text-tertiary hover:border-text pb-0.5 no-underline transition-colors shrink-0"
-          >
-            Leer Noticias
-            <ArrowRight
-              className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
-              strokeWidth={1.5}
-            />
-          </Link>
-        </div>
       </div>
 
-      {/* Ticker — siempre al borde inferior del viewport */}
+      {/* Ticker de titulares */}
       <ScrollTicker items={headlines} />
     </section>
   );
