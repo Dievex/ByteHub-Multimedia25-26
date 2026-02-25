@@ -257,3 +257,66 @@ body {
   pointer-events: none;
   z-index: 1;
 }
+
+/* ─── Hero: amber strip draw ─── */
+@keyframes draw-line {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+.hero-draw-line {
+  transform-origin: left;
+  animation: draw-line 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ─── Hero: headline line reveal ─── */
+@keyframes line-reveal {
+  from { transform: translateY(115%); }
+  to   { transform: translateY(0); }
+}
+.hero-line-wrap {
+  display: block;
+  overflow: hidden;
+  line-height: inherit;
+  /* Espacio para descenders (g, y, p) con leading muy apretado */
+  padding-bottom: 0.18em;
+  margin-bottom: -0.18em;
+}
+.hero-line {
+  display: block;
+  animation: line-reveal 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: 300ms;
+}
+.hero-line-2 {
+  animation-delay: 460ms;
+}
+
+/* ─── Hero: staggered fade elements ─── */
+.hero-masthead {
+  animation: fade-in 0.5s ease-out both;
+  animation-delay: 150ms;
+}
+.hero-cta {
+  animation: fade-in 0.5s ease-out both;
+  animation-delay: 750ms;
+}
+
+/* ─── News ticker — controlado por JS (framer-motion) ─── */
+.ticker-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+/* ─── Reduced motion ─── */
+@media (prefers-reduced-motion: reduce) {
+  .hero-draw-line,
+  .hero-line,
+  .hero-line-2,
+  .hero-masthead,
+  .hero-cta {
+    animation: none;
+  }
+  .ticker-track {
+    animation-duration: 80s;
+  }
+}
