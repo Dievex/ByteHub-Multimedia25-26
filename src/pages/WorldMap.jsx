@@ -78,6 +78,9 @@ const GameCard = ({ game, isAdmin, onDelete, onEdit }) => {
 };
 
 export function WorldMap() {
+  const [isDark, setIsDark] = useState(
+    !document.documentElement.classList.contains("light")
+  );
   const [games, setGames] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -102,6 +105,14 @@ export function WorldMap() {
       console.error("Error fetching games:", error);
     }
   };
+
+  useEffect(() => {
+    const observer = new MutationObserver(() =>
+      setIsDark(!document.documentElement.classList.contains("light"))
+    );
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -251,21 +262,25 @@ export function WorldMap() {
   );
 
   return (
-    <div className="container mx-auto px-4 py-8 min-h-screen">
-      <div className="mb-8 text-center">
-        <h1 className="text-3xl font-bold text-text mb-2">
-          Mapa Interactivo de Videojuegos
-        </h1>
-        <p className="text-text-secondary">
-          Explora el mundo y descubre los videojuegos desarrollados en cada
-          país.
+    <div className="page-container py-8 min-h-screen">
+      <div className="mb-8 pt-8">
+        <div className="border-b border-border pb-3 mb-4">
+          <span className="text-[10px] uppercase tracking-[0.2em] text-accent font-medium">Cartografía</span>
+          <h1 className="font-serif text-3xl text-text mt-1">Mapa de Videojuegos</h1>
+        </div>
+        <p className="text-text-secondary max-w-2xl leading-relaxed">
+          Explora el mundo y descubre los videojuegos desarrollados en cada país.
         </p>
       </div>
 
-      <div className="bg-surface border border-border rounded-xl overflow-hidden shadow-lg h-[600px] relative">
+      <div
+        className="border border-border rounded-xl overflow-hidden h-[600px] relative"
+        style={{ background: isDark ? "#171614" : "#f2efe9" }}
+      >
         <ComposableMap
           projectionConfig={{ scale: 147 }}
           className="w-full h-full"
+          style={{ background: "transparent" }}
         >
           <ZoomableGroup>
             <Geographies geography={geoUrl}>
@@ -275,31 +290,22 @@ export function WorldMap() {
                     (g) => g.country === geo.properties.name,
                   );
 
+                  const fill = hasGames
+                    ? (isDark ? "#7a2e1e" : "#b5432a")
+                    : (isDark ? "#2e2b27" : "#d4cfc6");
+                  const stroke = isDark ? "#3d3833" : "#c0b9b0";
+                  const hoverFill = isDark ? "#b5432a" : "#8f2d1a";
+                  const hoverStroke = isDark ? "#9a3822" : "#72231a";
+
                   return (
                     <Geography
                       key={geo.rsmKey}
                       geography={geo}
                       onClick={() => handleCountryClick(geo)}
                       style={{
-                        default: {
-                          fill: hasGames ? "#3B82F6" : "#2A2A2A", // Blue if has games, dark grey otherwise
-                          stroke: "#404040",
-                          strokeWidth: 0.5,
-                          outline: "none",
-                        },
-                        hover: {
-                          fill: "#60A5FA",
-                          stroke: "#60A5FA",
-                          strokeWidth: 0.75,
-                          outline: "none",
-                          cursor: "pointer",
-                        },
-                        pressed: {
-                          fill: "#2563EB",
-                          stroke: "#2563EB",
-                          strokeWidth: 0.75,
-                          outline: "none",
-                        },
+                        default: { fill, stroke, strokeWidth: 0.5, outline: "none" },
+                        hover:   { fill: hoverFill, stroke: hoverStroke, strokeWidth: 0.75, outline: "none", cursor: "pointer" },
+                        pressed: { fill: hoverStroke, stroke: hoverStroke, strokeWidth: 0.75, outline: "none" },
                       }}
                     />
                   );

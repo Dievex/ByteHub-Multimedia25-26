@@ -1,16 +1,65 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   Menu,
   X,
   LogIn,
   LogOut,
-  PenLine,
   Search,
   Sun,
   Moon,
 } from "lucide-react";
 
+// ─── Variantes del panel desplegable ─────────────────────────────────────────
+const panelVariants = {
+  hidden: {
+    opacity: 0,
+    y: -6,
+    scaleY: 0.96,
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scaleY: 1,
+    transition: {
+      type: "spring",
+      stiffness: 420,
+      damping: 32,
+      staggerChildren: 0.06,
+      delayChildren: 0.04,
+    },
+  },
+  exit: {
+    opacity: 0,
+    y: -4,
+    scaleY: 0.98,
+    transition: {
+      duration: 0.16,
+      ease: "easeIn",
+    },
+  },
+};
+
+const rowItemVariants = {
+  hidden: { opacity: 0, x: -6 },
+  visible: {
+    opacity: 1,
+    x: 0,
+    transition: { duration: 0.22, ease: [0.25, 1, 0.5, 1] },
+  },
+};
+
+// Línea de foco que se dibuja bajo el input
+const focusLineVariants = {
+  hidden: { scaleX: 0 },
+  visible: {
+    scaleX: 1,
+    transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1], delay: 0.08 },
+  },
+};
+
+// ─── Navbar ───────────────────────────────────────────────────────────────────
 export function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -18,7 +67,6 @@ export function Navbar() {
   const navigate = useNavigate();
 
   const userInfo = JSON.parse(localStorage.getItem("userInfo") || "null");
-  const isAdmin = userInfo?.isAdmin;
 
   const [theme, setTheme] = useState(() => {
     if (typeof window !== "undefined") {
@@ -57,7 +105,22 @@ export function Navbar() {
     }
   };
 
-  // Scroll hide/show — oculta al bajar, aparece al subir
+  const closeSearch = () => {
+    setSearchOpen(false);
+    setSearchQuery("");
+  };
+
+  // ESC cierra la búsqueda
+  useEffect(() => {
+    if (!searchOpen) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") closeSearch();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [searchOpen]);
+
+  // Scroll hide/show
   const [visible, setVisible] = useState(true);
   const lastScrollY = useRef(0);
 
@@ -65,20 +128,16 @@ export function Navbar() {
     const handleScroll = () => {
       const currentY = window.scrollY;
       if (currentY < 20) {
-        // Siempre visible al tope
         setVisible(true);
       } else if (currentY > lastScrollY.current + 6) {
-        // Bajando más de 6px → ocultar
         setVisible(false);
         setIsMenuOpen(false);
         setSearchOpen(false);
       } else if (currentY < lastScrollY.current - 6) {
-        // Subiendo más de 6px → mostrar
         setVisible(true);
       }
       lastScrollY.current = currentY;
     };
-
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -91,71 +150,58 @@ export function Navbar() {
   ];
 
   return (
-    /* fixed + translate para slide up/down al hacer scroll */
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-transform duration-300 ease-in-out ${
         visible ? "translate-y-0" : "-translate-y-full"
       }`}
     >
-      {/* Espacio de respiro entre el pill y los bordes de la pantalla */}
       <div className="px-4 sm:px-6 py-5">
-        {/* El pill flotante con Liquid Glass */}
-        <nav className="liquid-glass-pill max-w-5xl mx-auto flex items-center justify-between h-14 px-6">
 
-          {/* Logo — nombre en serif, sin caja de icono */}
+        {/* ── Pill flotante ── */}
+        <nav className="liquid-glass-pill max-w-5xl mx-auto relative flex items-center h-14 px-6">
+
+          {/* Logo */}
           <Link to="/" className="no-underline shrink-0">
-            <span className="font-serif text-2xl text-text tracking-tight leading-none">
+            <span className="font-display text-base text-text leading-none">
               ByteHub
             </span>
           </Link>
 
-          {/* Nav central — small-caps, sin pill hover */}
-          <div className="hidden md:flex items-center gap-6">
+          {/* Nav central */}
+          <div className="hidden md:flex absolute left-1/2 -translate-x-1/2 items-center gap-6">
             {navLinks.map(({ to, label }) => (
               <Link
                 key={to}
                 to={to}
-                className="text-[12px] uppercase tracking-[0.12em] font-medium text-text-secondary hover:text-text no-underline transition-colors"
+                className="text-[12px] uppercase tracking-[0.12em] font-semibold text-text-secondary hover:text-text no-underline transition-colors"
               >
                 {label}
               </Link>
             ))}
           </div>
 
-          {/* Acciones — iconos limpios */}
-          <div className="flex items-center gap-3">
-            {/* Desktop: tema + búsqueda + admin */}
+          {/* Acciones */}
+          <div className="flex items-center gap-3 ml-auto">
             <div className="hidden md:flex items-center gap-3">
-              {isAdmin && (
-                <Link
-                  to="/upload"
-                  className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.1em] font-medium text-white bg-accent hover:bg-accent-hover px-3 py-1.5 rounded-full no-underline transition-colors"
-                >
-                  <PenLine className="h-3 w-3" strokeWidth={2} />
-                  Publicar
-                </Link>
-              )}
-
               {userInfo ? (
                 <button
                   onClick={handleLogout}
-                  className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.1em] font-medium text-text-tertiary hover:text-text bg-transparent border-none cursor-pointer transition-colors"
+                  className="inline-flex items-center gap-1 text-[12px] uppercase tracking-[0.12em] font-semibold text-text-tertiary hover:text-text bg-transparent border-none cursor-pointer transition-colors"
                 >
-                  <LogOut className="h-3.5 w-3.5" strokeWidth={1.5} />
+                  <LogOut className="h-3.5 w-3.5" strokeWidth={2} />
                   Salir
                 </button>
               ) : (
                 <Link
                   to="/login"
-                  className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.1em] font-medium text-text-tertiary hover:text-text no-underline transition-colors"
+                  className="inline-flex items-center gap-1 text-[12px] uppercase tracking-[0.12em] font-semibold text-text-tertiary hover:text-text no-underline transition-colors"
                 >
-                  <LogIn className="h-3.5 w-3.5" strokeWidth={1.5} />
+                  <LogIn className="h-3.5 w-3.5" strokeWidth={2} />
                   Admin
                 </Link>
               )}
             </div>
 
-            {/* Divider visual — solo desktop */}
             <div className="hidden md:block w-px h-4 bg-white/10" />
 
             <button
@@ -164,61 +210,109 @@ export function Navbar() {
               title={theme === "dark" ? "Modo claro" : "Modo oscuro"}
             >
               {theme === "dark" ? (
-                <Sun className="h-[18px] w-[18px]" strokeWidth={1.5} />
+                <Sun className="h-[18px] w-[18px]" strokeWidth={2} />
               ) : (
-                <Moon className="h-[18px] w-[18px]" strokeWidth={1.5} />
+                <Moon className="h-[18px] w-[18px]" strokeWidth={2} />
               )}
             </button>
 
+            {/* Botón búsqueda — se torna accent cuando está activo */}
             <button
-              onClick={() => { setSearchOpen(!searchOpen); setIsMenuOpen(false); }}
-              className="text-text-tertiary hover:text-text bg-transparent border-none cursor-pointer p-1 transition-colors"
+              onClick={() => {
+                setSearchOpen((v) => !v);
+                setIsMenuOpen(false);
+              }}
+              className={`bg-transparent border-none cursor-pointer p-1 transition-colors ${
+                searchOpen ? "text-accent" : "text-text-tertiary hover:text-text"
+              }`}
               title="Buscar"
             >
-              <Search className="h-[18px] w-[18px]" strokeWidth={1.5} />
+              <motion.div
+                animate={{ rotate: searchOpen ? 90 : 0 }}
+                transition={{ type: "spring", stiffness: 400, damping: 28 }}
+              >
+                {searchOpen ? (
+                  <X className="h-[18px] w-[18px]" strokeWidth={2} />
+                ) : (
+                  <Search className="h-[18px] w-[18px]" strokeWidth={2} />
+                )}
+              </motion.div>
             </button>
 
-            {/* Hamburger — solo mobile */}
+            {/* Hamburger móvil */}
             <button
-              onClick={() => { setIsMenuOpen(!isMenuOpen); setSearchOpen(false); }}
+              onClick={() => {
+                setIsMenuOpen(!isMenuOpen);
+                setSearchOpen(false);
+              }}
               className="md:hidden text-text-secondary hover:text-text bg-transparent border-none p-1 cursor-pointer transition-colors"
             >
               {isMenuOpen ? (
-                <X className="h-5 w-5" strokeWidth={1.5} />
+                <X className="h-5 w-5" strokeWidth={2} />
               ) : (
-                <Menu className="h-5 w-5" strokeWidth={1.5} />
+                <Menu className="h-5 w-5" strokeWidth={2} />
               )}
             </button>
           </div>
         </nav>
 
-        {/* Buscador — panel glass independiente debajo del pill */}
-        {searchOpen && (
-          <div className="max-w-5xl mx-auto mt-2 animate-fade-in">
-            <div className="liquid-glass-panel px-5 py-3">
-              <form onSubmit={handleSearch} className="flex items-center gap-3">
-                <Search className="h-3.5 w-3.5 text-text-tertiary shrink-0" strokeWidth={1.5} />
-                <input
-                  autoFocus
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Buscar noticias..."
-                  className="w-full bg-transparent text-sm text-text placeholder-text-tertiary focus:outline-none border-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => { setSearchOpen(false); setSearchQuery(""); }}
-                  className="text-text-tertiary hover:text-text bg-transparent border-none cursor-pointer"
-                >
-                  <X className="h-3.5 w-3.5" strokeWidth={1.5} />
-                </button>
-              </form>
-            </div>
-          </div>
-        )}
+        {/* ── Panel de búsqueda ── */}
+        <AnimatePresence>
+          {searchOpen && (
+            <motion.div
+              className="max-w-5xl mx-auto mt-2"
+              style={{ originY: 0 }}
+              variants={panelVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+            >
+              <div className="liquid-glass-panel px-5 py-3.5">
+                <form onSubmit={handleSearch} className="relative flex items-center gap-3">
 
-        {/* Menú mobile — panel glass independiente debajo del pill */}
+                  {/* Icono lupa */}
+                  <motion.span variants={rowItemVariants} className="shrink-0">
+                    <Search
+                      className="h-3.5 w-3.5 text-text-tertiary"
+                      strokeWidth={2}
+                    />
+                  </motion.span>
+
+                  {/* Input */}
+                  <motion.div variants={rowItemVariants} className="flex-1 relative">
+                    <input
+                      autoFocus
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Buscar noticias..."
+                      className="w-full bg-transparent text-sm text-text placeholder-text-tertiary focus:outline-none border-none pb-1"
+                      style={{ caretColor: "var(--color-accent)" }}
+                    />
+                    {/* Línea inferior que se dibuja al abrir */}
+                    <motion.div
+                      variants={focusLineVariants}
+                      className="absolute bottom-0 left-0 right-0 h-px bg-accent/40"
+                      style={{ originX: 0 }}
+                    />
+                  </motion.div>
+
+                  {/* Botón cerrar */}
+                  <motion.button
+                    variants={rowItemVariants}
+                    type="button"
+                    onClick={closeSearch}
+                    className="text-text-tertiary hover:text-text bg-transparent border-none cursor-pointer shrink-0 transition-colors"
+                  >
+                    <X className="h-3.5 w-3.5" strokeWidth={2} />
+                  </motion.button>
+                </form>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* ── Menú móvil ── */}
         {isMenuOpen && (
           <div className="md:hidden max-w-5xl mx-auto mt-2 animate-fade-in">
             <div className="liquid-glass-panel px-5 py-4">
@@ -228,7 +322,7 @@ export function Navbar() {
                     key={to}
                     to={to}
                     onClick={() => setIsMenuOpen(false)}
-                    className="block text-[11px] uppercase tracking-[0.12em] font-medium text-text-secondary hover:text-text py-2.5 no-underline transition-colors border-b border-white/5 last:border-0"
+                    className="block text-[11px] uppercase tracking-[0.12em] font-semibold text-text-secondary hover:text-text py-2.5 no-underline transition-colors border-b border-white/5 last:border-0"
                   >
                     {label}
                   </Link>
@@ -238,25 +332,18 @@ export function Navbar() {
               <div className="pt-3 mt-2 border-t border-white/5 flex flex-col gap-1">
                 <button
                   onClick={toggleTheme}
-                  className="text-left text-[11px] uppercase tracking-[0.12em] font-medium text-text-tertiary hover:text-text py-2 bg-transparent border-none cursor-pointer transition-colors"
+                  className="text-left text-[11px] uppercase tracking-[0.12em] font-semibold text-text-tertiary hover:text-text py-2 bg-transparent border-none cursor-pointer transition-colors"
                 >
                   {theme === "dark" ? "Modo claro" : "Modo oscuro"}
                 </button>
 
-                {isAdmin && (
-                  <Link
-                    to="/upload"
-                    onClick={() => setIsMenuOpen(false)}
-                    className="text-[11px] uppercase tracking-[0.12em] font-medium text-accent py-2 no-underline"
-                  >
-                    Publicar
-                  </Link>
-                )}
-
                 {userInfo ? (
                   <button
-                    onClick={() => { handleLogout(); setIsMenuOpen(false); }}
-                    className="text-left text-[11px] uppercase tracking-[0.12em] font-medium text-text-tertiary hover:text-text py-2 bg-transparent border-none cursor-pointer transition-colors"
+                    onClick={() => {
+                      handleLogout();
+                      setIsMenuOpen(false);
+                    }}
+                    className="text-left text-[11px] uppercase tracking-[0.12em] font-semibold text-text-tertiary hover:text-text py-2 bg-transparent border-none cursor-pointer transition-colors"
                   >
                     Cerrar Sesión
                   </button>
@@ -264,7 +351,7 @@ export function Navbar() {
                   <Link
                     to="/login"
                     onClick={() => setIsMenuOpen(false)}
-                    className="text-[11px] uppercase tracking-[0.12em] font-medium text-text-tertiary hover:text-text py-2 no-underline transition-colors"
+                    className="text-[11px] uppercase tracking-[0.12em] font-semibold text-text-tertiary hover:text-text py-2 no-underline transition-colors"
                   >
                     Admin
                   </Link>
@@ -273,6 +360,7 @@ export function Navbar() {
             </div>
           </div>
         )}
+
       </div>
     </header>
   );

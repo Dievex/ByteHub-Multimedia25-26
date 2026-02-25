@@ -1,13 +1,30 @@
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { ComposableMap, Geographies, Geography } from "react-simple-maps";
 
 const geoUrl = "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json";
 
+const MAP_COLORS = {
+  dark:  { bg: "#171614", fill: "#2e2b27", stroke: "#3d3833", hover: "#b5432a", hoverStroke: "#9a3822" },
+  light: { bg: "#f2efe9", fill: "#d4cfc6", stroke: "#c0b9b0", hover: "#8f2d1a", hoverStroke: "#72231a" },
+};
+
 export function MapSection() {
+  const [isDark, setIsDark] = useState(
+    !document.documentElement.classList.contains("light")
+  );
+
+  useEffect(() => {
+    const observer = new MutationObserver(() =>
+      setIsDark(!document.documentElement.classList.contains("light"))
+    );
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
+  }, []);
   return (
     <section className="py-20 bg-elevated border-y border-border">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="page-container">
 
         {/* Section rubric */}
         <div className="flex items-center gap-3 mb-12">
@@ -50,34 +67,27 @@ export function MapSection() {
           {/* Map — raw rectangle, no glow card wrapper */}
           <Link to="/map" className="group block">
             <div className="border border-border rounded-lg overflow-hidden aspect-video group-hover:border-accent/30 transition-colors">
-              <div className="w-full h-full pointer-events-none">
+              <div className="w-full h-full pointer-events-none" style={{ background: isDark ? MAP_COLORS.dark.bg : MAP_COLORS.light.bg }}>
                 <ComposableMap
                   projectionConfig={{ scale: 160, center: [0, 15] }}
                   className="w-full h-full"
+                  style={{ background: "transparent" }}
                 >
                   <Geographies geography={geoUrl}>
-                    {({ geographies }) =>
-                      geographies.map((geo) => (
+                    {({ geographies }) => {
+                      const c = isDark ? MAP_COLORS.dark : MAP_COLORS.light;
+                      return geographies.map((geo) => (
                         <Geography
                           key={geo.rsmKey}
                           geography={geo}
                           style={{
-                            default: {
-                              fill: "#2e2b27",
-                              stroke: "#3d3833",
-                              strokeWidth: 0.5,
-                              outline: "none",
-                            },
-                            hover: {
-                              fill: "#d97706",
-                              stroke: "#b45309",
-                              strokeWidth: 0.75,
-                              outline: "none",
-                            },
+                            default: { fill: c.fill, stroke: c.stroke, strokeWidth: 0.5, outline: "none" },
+                            hover:   { fill: c.hover, stroke: c.hoverStroke, strokeWidth: 0.75, outline: "none" },
+                            pressed: { fill: c.hoverStroke, stroke: c.hoverStroke, strokeWidth: 0.75, outline: "none" },
                           }}
                         />
-                      ))
-                    }
+                      ));
+                    }}
                   </Geographies>
                 </ComposableMap>
               </div>

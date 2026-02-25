@@ -4,7 +4,7 @@ import { Linkedin, Instagram } from "lucide-react";
 export function Footer() {
   return (
     <footer className="border-t border-border mt-auto">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="page-container">
 
         {/* Top zone — three-column grid */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 py-10 border-b border-border">

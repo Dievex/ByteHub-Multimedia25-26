@@ -3,7 +3,7 @@
 
 /* ═══════════════════════════════════════════
    BYTEHUB — Design System V7
-   Editorial Press — Ámbar cálido
+   Editorial Press — Press Red
    Geist Sans + Instrument Serif
    Light / Dark theme support
    ═══════════════════════════════════════════ */
@@ -26,15 +26,15 @@
   --color-border-subtle: #231f1c;
 
   /* --- Text --- */
-  --color-text: #edebe7;
+  --color-text: #c8c4bc;
   --color-text-secondary: #a09b94;
   --color-text-tertiary: #6b6560;
 
-  /* --- Accent (Ámbar editorial) --- */
-  --color-accent: #d97706;
-  --color-accent-hover: #b45309;
-  --color-accent-subtle: rgba(217, 119, 6, 0.09);
-  --color-accent-glow: rgba(217, 119, 6, 0.04);
+  /* --- Accent (Press Red editorial) --- */
+  --color-accent: #b5432a;
+  --color-accent-hover: #9a3822;
+  --color-accent-subtle: rgba(181, 67, 42, 0.09);
+  --color-accent-glow: rgba(181, 67, 42, 0.04);
 
   /* --- Danger --- */
   --color-danger: #ef4444;
@@ -43,6 +43,7 @@
   /* --- Font stacks --- */
   --font-sans: "Geist", system-ui, -apple-system, sans-serif;
   --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-display: "Bungee", sans-serif;
 
   /* --- Radius system ---
      rounded-md  (0.375rem) → inputs, botones, badges
@@ -58,21 +59,21 @@
 /* ─── Light theme overrides ─── */
 .light {
   /* Papel crema — contrastes cálidos naturales */
-  --color-bg: #faf8f4;
-  --color-surface: #f2efe9;
-  --color-elevated: #e8e4dc;
-  --color-border: #d4cfc6;
-  --color-border-subtle: #dedad2;
+  --color-bg: #f0ead9;
+  --color-surface: #e8e0cc;
+  --color-elevated: #ddd4be;
+  --color-border: #c4b99e;
+  --color-border-subtle: #cfc5ac;
 
   --color-text: #1c1917;
   --color-text-secondary: #57534e;
   --color-text-tertiary: #78716c;
 
-  /* Ámbar más oscuro para contraste sobre fondo claro */
-  --color-accent: #b45309;
-  --color-accent-hover: #92400e;
-  --color-accent-subtle: rgba(180, 83, 9, 0.08);
-  --color-accent-glow: rgba(180, 83, 9, 0.03);
+  /* Press Red más oscuro para contraste sobre fondo claro */
+  --color-accent: #8f2d1a;
+  --color-accent-hover: #72231a;
+  --color-accent-subtle: rgba(143, 45, 26, 0.08);
+  --color-accent-glow: rgba(143, 45, 26, 0.03);
 
   --color-danger: #dc2626;
   --color-danger-subtle: rgba(220, 38, 38, 0.07);
@@ -105,7 +106,7 @@ body {
 
 /* ─── Selection ─── */
 ::selection {
-  background-color: rgba(217, 119, 6, 0.25);
+  background-color: rgba(181, 67, 42, 0.32);
   color: var(--color-text);
 }
 
@@ -128,6 +129,24 @@ body {
 /* ─── Serif utility ─── */
 .font-serif {
   font-family: "Instrument Serif", Georgia, "Times New Roman", serif;
+}
+
+/* ─── Page container — max-width + padding horizontal estándar ─── */
+.page-container {
+  max-width: 80rem; /* 7xl */
+  margin-left: auto;
+  margin-right: auto;
+  padding-inline: 1rem; /* px-4 */
+}
+@media (min-width: 640px) {
+  .page-container {
+    padding-inline: 1.5rem;
+  } /* sm:px-6 */
+}
+@media (min-width: 1024px) {
+  .page-container {
+    padding-inline: 2rem;
+  } /* lg:px-8 */
 }
 
 /* ─── Fade-in ─── */
@@ -215,23 +234,23 @@ body {
   background: rgba(15, 14, 13, 0.38);
   backdrop-filter: blur(32px) saturate(220%);
   -webkit-backdrop-filter: blur(32px) saturate(220%);
-  /* Borde lateral/inferior neutro + borde superior ámbar como el "rim" del cristal */
+  /* Borde lateral/inferior neutro + borde superior rojo como el "rim" del cristal */
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-top-color: rgba(217, 119, 6, 0.28);
+  border-top-color: rgba(181, 67, 42, 0.28);
   box-shadow:
-    /* Especular interior ámbar — reflejo de luz en el borde superior */
-    inset 0 1px 0 rgba(217, 119, 6, 0.14),
-    /* Sombra interior inferior — profundidad del cristal */
-    inset 0 -1px 0 rgba(0, 0, 0, 0.18),
-    /* Sombra exterior — elevación del pill sobre el contenido */
-    0 8px 32px rgba(0, 0, 0, 0.30),
+    /* Especular interior rojo — reflejo de luz en el borde superior */
+    inset 0 1px 0 rgba(181, 67, 42, 0.14),
+    /* Sombra interior inferior — profundidad del cristal */ inset 0 -1px 0
+      rgba(0, 0, 0, 0.18),
+    /* Sombra exterior — elevación del pill sobre el contenido */ 0 8px 32px
+      rgba(0, 0, 0, 0.3),
     0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
 .light .liquid-glass-pill {
   background: rgba(250, 248, 244, 0.74);
   border: 1px solid rgba(0, 0, 0, 0.07);
-  border-top-color: rgba(180, 83, 9, 0.22);
+  border-top-color: rgba(143, 45, 26, 0.22);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.92),
     inset 0 -1px 0 rgba(0, 0, 0, 0.04),
@@ -239,15 +258,30 @@ body {
     0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
-/* Panel sólido para desplegables (menú móvil, búsqueda) —
-   100% opaco para garantizar legibilidad */
+/* Panel para desplegables (menú móvil, búsqueda) —
+   radio moderado — no pill — para que encaje como card desplegable */
 .liquid-glass-panel {
   border-radius: 16px;
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.30);
+  backdrop-filter: blur(32px) saturate(220%);
+  -webkit-backdrop-filter: blur(32px) saturate(220%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top-color: rgba(181, 67, 42, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(181, 67, 42, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+    0 8px 32px rgba(0, 0, 0, 0.3),
+    0 2px 8px rgba(0, 0, 0, 0.15);
 }
-
+.light .liquid-glass-panel {
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  border-top-color: rgba(143, 45, 26, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.04),
+    0 8px 32px rgba(0, 0, 0, 0.09),
+    0 2px 8px rgba(0, 0, 0, 0.05);
+}
 /* ─── Noise overlay ─── */
 .noise::before {
   content: "";
@@ -260,8 +294,12 @@ body {
 
 /* ─── Hero: amber strip draw ─── */
 @keyframes draw-line {
-  from { transform: scaleX(0); }
-  to   { transform: scaleX(1); }
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 .hero-draw-line {
   transform-origin: left;
@@ -270,8 +308,12 @@ body {
 
 /* ─── Hero: headline line reveal ─── */
 @keyframes line-reveal {
-  from { transform: translateY(115%); }
-  to   { transform: translateY(0); }
+  from {
+    transform: translateY(115%);
+  }
+  to {
+    transform: translateY(0);
+  }
 }
 .hero-line-wrap {
   display: block;
@@ -298,6 +340,24 @@ body {
 .hero-cta {
   animation: fade-in 0.5s ease-out both;
   animation-delay: 750ms;
+}
+
+/* ─── Marquee keyframes (compositor thread — inmune a cambio de pestaña) ─── */
+@keyframes marquee-left {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes marquee-right {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
 }
 
 /* ─── News ticker — controlado por JS (framer-motion) ─── */
