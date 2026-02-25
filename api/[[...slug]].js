@@ -1,4 +1,4 @@
-import express from 'express';
+﻿import express from 'express';
 import cors from 'cors';
 import multer from 'multer';
 import dotenv from 'dotenv';
@@ -161,7 +161,7 @@ app.delete('/api/news/:id', protect, admin, async (req, res) => {
     if (!news) return res.status(404).json({ message: 'Noticia no encontrada' });
 
     if (news.imagePublicId) {
-      try { await cloudinary.uploader.destroy(news.imagePublicId); } catch {}
+      try { await cloudinary.uploader.destroy(news.imagePublicId); } catch { /* empty */ }
     }
 
     await News.deleteOne({ _id: req.params.id });
@@ -193,7 +193,7 @@ app.put('/api/news/:id', protect, admin, upload.single('image'), async (req, res
       });
       // delete old image if present
       if (news.imagePublicId) {
-        try { await cloudinary.uploader.destroy(news.imagePublicId); } catch {}
+        try { await cloudinary.uploader.destroy(news.imagePublicId); } catch { /* empty */ }
       }
       news.image = result.secure_url;
       news.imagePublicId = result.public_id;
@@ -247,7 +247,7 @@ app.get('/api/games', async (req, res) => {
   try {
     const games = await Game.find().sort({ title: 1 });
     res.json(games);
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: 'Error fetching games' });
   }
 });
@@ -305,7 +305,7 @@ app.delete('/api/games/:id', protect, admin, async (req, res) => {
     }
 
     if (game.imagePublicId) {
-      try { await cloudinary.uploader.destroy(game.imagePublicId); } catch {}
+      try { await cloudinary.uploader.destroy(game.imagePublicId); } catch { /* empty */ }
     }
 
     await Game.deleteOne({ _id: req.params.id });
@@ -341,7 +341,7 @@ app.put('/api/games/:id', protect, admin, upload.single('image'), async (req, re
       });
       // delete old image if present
       if (game.imagePublicId) {
-        try { await cloudinary.uploader.destroy(game.imagePublicId); } catch {}
+        try { await cloudinary.uploader.destroy(game.imagePublicId); } catch { /* empty */ }
       }
       game.image = result.secure_url;
       game.imagePublicId = result.public_id;
@@ -361,7 +361,7 @@ app.get('/api/videos', async (req, res) => {
   try {
     const videos = await Video.find().sort({ createdAt: -1 });
     res.json(videos);
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: 'Error fetching videos' });
   }
 });
@@ -413,7 +413,7 @@ app.delete('/api/videos/:id', protect, admin, async (req, res) => {
     }
 
     if (video.publicId) {
-      try { await cloudinary.uploader.destroy(video.publicId, { resource_type: 'video' }); } catch {}
+      try { await cloudinary.uploader.destroy(video.publicId, { resource_type: 'video' }); } catch { /* empty */ }
     }
 
     await Video.deleteOne({ _id: req.params.id });
@@ -430,7 +430,7 @@ app.get('/api/podcasts', async (req, res) => {
   try {
     const podcasts = await Podcast.find().sort({ createdAt: -1 });
     res.json(podcasts);
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: 'Error fetching podcasts' });
   }
 });
@@ -500,10 +500,10 @@ app.delete('/api/podcasts/:id', protect, admin, async (req, res) => {
     }
 
     if (podcast.publicId) {
-      try { await cloudinary.uploader.destroy(podcast.publicId, { resource_type: 'video' }); } catch {}
+      try { await cloudinary.uploader.destroy(podcast.publicId, { resource_type: 'video' }); } catch { /* empty */ }
     }
     if (podcast.imagePublicId) {
-        try { await cloudinary.uploader.destroy(podcast.imagePublicId); } catch {}
+        try { await cloudinary.uploader.destroy(podcast.imagePublicId); } catch { /* empty */ }
     }
 
     await Podcast.deleteOne({ _id: req.params.id });

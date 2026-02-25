@@ -32,21 +32,15 @@ function ScrollTicker({ items }) {
   });
 
   // Factor de velocidad: clamp:false permite negativos (scroll up → invertir)
-  const velocityFactor = useTransform(
-    smoothVelocity,
-    [0, 1000],
-    [0, 5],
-    { clamp: false }
-  );
+  const velocityFactor = useTransform(smoothVelocity, [0, 1000], [0, 5], {
+    clamp: false,
+  });
 
   // Skew: las letras se inclinan en la dirección del movimiento
   // scroll down → inclina derecha (+), scroll up → inclina izquierda (-)
-  const skewX = useTransform(
-    smoothVelocity,
-    [-2500, 0, 2500],
-    [-30, 0, 30],
-    { clamp: true }
-  );
+  const skewX = useTransform(smoothVelocity, [-2500, 0, 2500], [-30, 0, 30], {
+    clamp: true,
+  });
 
   const directionFactor = useRef(1); // +1 = derecha (normal)
   const BASE_SPEED = 80; // px/s en reposo
@@ -54,14 +48,18 @@ function ScrollTicker({ items }) {
   useAnimationFrame((_t, delta) => {
     const vf = velocityFactor.get();
 
-    if (vf < 0) directionFactor.current = -1; // scroll arriba → izquierda
+    if (vf < 0)
+      directionFactor.current = -1; // scroll arriba → izquierda
     else if (vf > 0) directionFactor.current = 1; // scroll abajo → derecha
 
     const baseMove = directionFactor.current * BASE_SPEED * (delta / 1000);
     const boostedMove = baseMove + baseMove * Math.abs(vf);
 
     const track = trackRef.current;
-    if (!track) { posX.set(posX.get() + boostedMove); return; }
+    if (!track) {
+      posX.set(posX.get() + boostedMove);
+      return;
+    }
 
     // Loop sin costura: contenido duplicado, reset en ±halfWidth
     const halfW = track.scrollWidth / 2;
@@ -87,7 +85,10 @@ function ScrollTicker({ items }) {
             to={item.id ? `/news/${item.id}` : "/news"}
             className="inline-flex items-center gap-6 px-6 text-[13px] uppercase tracking-[0.12em] text-text-tertiary hover:text-accent whitespace-nowrap no-underline transition-colors"
           >
-            <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" />
+            <span
+              aria-hidden="true"
+              className="w-1.5 h-1.5 rounded-full bg-accent shrink-0"
+            />
             {item.title}
           </Link>
         ))}
@@ -104,7 +105,9 @@ export function Hero() {
       .then((r) => r.json())
       .then((data) => {
         if (Array.isArray(data) && data.length > 0) {
-          setHeadlines(data.map((n) => ({ id: n._id || n.id, title: n.title })));
+          setHeadlines(
+            data.map((n) => ({ id: n._id || n.id, title: n.title })),
+          );
         }
       })
       .catch(() => {});
@@ -112,18 +115,17 @@ export function Hero() {
 
   return (
     /* min-h-screen = fallback (vh), min-h-svh = móvil moderno (svh, no reflota con la barra de dirección) */
-    <section className="relative -mt-16 min-h-screen min-h-svh flex flex-col">
+    <section className="relative -mt-16 min-h-screen flex flex-col">
       <div className="noise absolute inset-0 pointer-events-none z-0" />
 
       {/* Franja ámbar — se dibuja de izquierda a derecha */}
-      <div className="hero-draw-line h-[3px] bg-accent w-full relative z-10 shrink-0" />
+      <div className="hero-draw-line h-0.75 bg-accent w-full relative z-10 shrink-0" />
 
       {/* Contenido central — crece para llenar el espacio entre franja y ticker */}
       <div className="relative z-10 flex-1 flex flex-col w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-
         {/* Masthead — pt responsive: en móvil justo para el navbar, en desktop con más aire */}
-        <div className="hero-masthead flex items-center pt-24 sm:pt-[7rem] pb-4 border-b border-border gap-3 shrink-0">
-          <div className="w-5 h-[2px] bg-accent shrink-0" />
+        <div className="hero-masthead flex items-center pt-24 sm:pt-28 pb-4 border-b border-border gap-3 shrink-0">
+          <div className="w-5 h-0.5 bg-accent shrink-0" />
           <span className="text-[10px] uppercase tracking-[0.25em] text-accent font-medium">
             Noticias Gaming
           </span>
@@ -131,7 +133,6 @@ export function Hero() {
 
         {/* Titular — crece y centra verticalmente en el espacio restante */}
         <div className="relative flex-1 flex items-center py-6 sm:py-10">
-
           {/* Número fantasma decorativo */}
           <span
             aria-hidden="true"
@@ -160,8 +161,8 @@ export function Hero() {
         {/* CTA strip — pegado al fondo del área de contenido */}
         <div className="hero-cta border-t border-border pt-5 pb-6 sm:pt-7 sm:pb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4 sm:gap-6 shrink-0">
           <p className="text-text-secondary text-sm max-w-xs leading-relaxed">
-            Análisis sin filtro. Noticias sin clickbait.{" "}
-            Cultura gaming como debe ser.
+            Análisis sin filtro. Noticias sin clickbait. Cultura gaming como
+            debe ser.
           </p>
           <Link
             to="/news"
@@ -174,7 +175,6 @@ export function Hero() {
             />
           </Link>
         </div>
-
       </div>
 
       {/* Ticker — siempre al borde inferior del viewport */}
