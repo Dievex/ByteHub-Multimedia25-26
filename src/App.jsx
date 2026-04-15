@@ -11,6 +11,7 @@ import { Login } from "./pages/Login";
 import { EditNews } from "./pages/EditNews";
 import { WorldMap } from "./pages/WorldMap";
 import { Multimedia } from "./pages/Multimedia";
+import { Quiz } from "./pages/Quiz";
 
 function App() {
   return (
@@ -31,6 +32,7 @@ function App() {
             <Route path="/upload" element={<UploadPage />} />
             <Route path="/login" element={<Login />} />
             <Route path="/about" element={<About />} />
+            <Route path="/quiz" element={<Quiz />} />
           </Routes>
         </main>
         <Footer />

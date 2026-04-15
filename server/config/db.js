@@ -5,9 +5,8 @@ const connectDB = async () => {
     const conn = await mongoose.connect(process.env.MONGODB_URI);
     console.log(`MongoDB Connected: ${conn.connection.host}`);
   } catch (error) {
-    console.error(`Error: ${error.message}`);
-    console.error('Por favor verifica que la contraseña en el archivo .env sea correcta.');
-    process.exit(1);
+    console.error(`MongoDB connection failed: ${error.message}`);
+    console.error('El servidor arrancará sin base de datos — rutas que no requieren MongoDB seguirán funcionando.');
   }
 };
 

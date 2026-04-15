@@ -514,4 +514,73 @@ app.delete('/api/podcasts/:id', protect, admin, async (req, res) => {
   }
 });
 
+// ─── Game Recommendation (RAWG.io) ───────────────────────────────────────────
+
+app.get('/api/games/recommend', async (req, res) => {
+  const RAWG_KEY = process.env.RAWG_API_KEY;
+  if (!RAWG_KEY) {
+    return res.status(503).json({ message: 'RAWG API no configurada. Añade RAWG_API_KEY a .env' });
+  }
+
+  const { genres, tags, platforms, ordering = '-rating', dates } = req.query;
+
+  const buildRawgUrl = (includeTagsParam, includePlatformParam) => {
+    const params = new URLSearchParams({
+      key: RAWG_KEY,
+      page_size: '10',
+      ordering,
+      exclude_additions: 'true',
+    });
+    if (genres) params.set('genres', genres);
+    if (includeTagsParam && tags) params.set('tags', tags);
+    if (includePlatformParam && platforms) params.set('platforms', platforms);
+    if (dates) params.set('dates', dates);
+    return `https://api.rawg.io/api/games?${params}`;
+  };
+
+  const mapGame = (g) => ({
+    id: g.id,
+    name: g.name,
+    slug: g.slug,
+    background_image: g.background_image,
+    genres: g.genres ?? [],
+    metacritic: g.metacritic,
+    released: g.released,
+    playtime: g.playtime,
+    rating: g.rating,
+    ratings_count: g.ratings_count,
+  });
+
+  try {
+    // Intento 1: géneros + tags + plataforma
+    let response = await fetch(buildRawgUrl(true, true));
+    if (!response.ok) throw new Error(`RAWG error ${response.status}`);
+    let data = await response.json();
+
+    // Intento 2: sin tags
+    if ((data.results?.length ?? 0) < 4) {
+      const r2 = await fetch(buildRawgUrl(false, true));
+      if (r2.ok) {
+        const d2 = await r2.json();
+        if ((d2.results?.length ?? 0) > (data.results?.length ?? 0)) data = d2;
+      }
+    }
+
+    // Intento 3: sin plataforma
+    if ((data.results?.length ?? 0) < 4) {
+      const r3 = await fetch(buildRawgUrl(false, false));
+      if (r3.ok) {
+        const d3 = await r3.json();
+        if ((d3.results?.length ?? 0) > (data.results?.length ?? 0)) data = d3;
+      }
+    }
+
+    const results = (data.results ?? []).map(mapGame);
+    res.json(results);
+  } catch (error) {
+    console.error('RAWG fetch error:', error);
+    res.status(502).json({ message: 'Error al contactar con RAWG.io' });
+  }
+});
+
 export default (req, res) => app(req, res);

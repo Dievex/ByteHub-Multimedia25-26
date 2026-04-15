@@ -146,6 +146,7 @@ export function Navbar() {
     { to: "/news", label: "Noticias" },
     { to: "/map", label: "Mapa" },
     { to: "/multimedia", label: "Multimedia" },
+    { to: "/quiz", label: "Descubre" },
     { to: "/about", label: "Quiénes Somos" },
   ];
 
