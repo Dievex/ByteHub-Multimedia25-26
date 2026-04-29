@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Linkedin, Instagram } from "lucide-react";
+import { X, Instagram } from "lucide-react";
 
 export function Footer() {
   return (
@@ -45,17 +45,17 @@ export function Footer() {
             </p>
             <div className="space-y-3">
               <a
-                href="https://www.linkedin.com/in/byte-hub-299b173b1/"
+                href="https://x.com/byt3hub"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2.5 text-sm text-text-tertiary hover:text-text transition-colors no-underline"
               >
-                <Linkedin className="h-4 w-4" strokeWidth={1.5} />
-                LinkedIn
+                <X className="h-4 w-4" strokeWidth={1.5} />
+                X
               </a>
               <br />
               <a
-                href="https://www.instagram.com/bytehub_26?igsh=MjZhZnQwbnIycGI1&utm_source=qr"
+                href="https://www.instagram.com/byt3hub"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2.5 text-sm text-text-tertiary hover:text-text transition-colors no-underline"
