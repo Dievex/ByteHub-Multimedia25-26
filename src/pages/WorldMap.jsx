@@ -25,14 +25,14 @@ const GameCard = ({ game, isAdmin, onDelete, onEdit }) => {
             : `${API_URL}${game.image}`
         }
         alt={game.title}
-        className="w-24 h-32 object-cover rounded-md bg-surface flex-shrink-0"
+        className="w-24 h-32 object-cover rounded-md bg-surface shrink-0"
         onError={(e) => {
           e.target.onerror = null;
           e.target.src =
             "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgMjQgMzIiIGZpbGw9IiMxYTFhMWEiPjxyZWN0IHdpZHRoPSIyNCIgaGVpZ2h0PSIzMiIgZmlsbD0iIzFhMWExYSIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAsIDQpIj48cGF0aCBkPSJNMiAxMmMwLTQgMy03IDctN2g2YzQgMCA3IDMgNyA3IDAgMi41LTEuNSA0LjUtMy41IDUuNWwtMS41LjVWMTdjMCAxLjUtMS41IDMtMyAzSDljLTEuNSAwLTMtMS41LTMtM3YtMWwtMS41LS41QzMuNSAxNSAyLjUgMTMuNSAyIDEyeiIgc3Ryb2tlPSIjNTI1MjUyIiBzdHJva2Utd2lkdGg9IjEuNSIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik02IDExaDQiIHN0cm9rZT0iIzUyNTI1MiIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik04IDl2NCIgc3Ryb2tlPSIjNTI1MjUyIiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMTUiIGN5PSIxMiIgcj0iMS41IiBmaWxsPSIjNTI1MjUyIi8+PGNpcmNsZSBjeD0iMTgiIGN5PSIxMCIgcj0iMS41IiBmaWxsPSIjNTI1MjUyIi8+PHBhdGggZD0iTTEyIDV2MyIgc3Ryb2tlPSIjNTI1MjUyIiBzdHJva2Utd2lkdGg9IjEuNSIvPjwvZz48L3N2Zz4=";
         }}
       />
-      <div className="flex-grow">
+      <div className="grow">
         <div className="flex justify-between items-start">
           <div>
             <h3 className="text-xl font-bold text-text group-hover:text-accent transition-colors">
@@ -79,7 +79,7 @@ const GameCard = ({ game, isAdmin, onDelete, onEdit }) => {
 
 export function WorldMap() {
   const [isDark, setIsDark] = useState(
-    !document.documentElement.classList.contains("light")
+    !document.documentElement.classList.contains("light"),
   );
   const [games, setGames] = useState([]);
   const [selectedCountry, setSelectedCountry] = useState(null);
@@ -108,9 +108,12 @@ export function WorldMap() {
 
   useEffect(() => {
     const observer = new MutationObserver(() =>
-      setIsDark(!document.documentElement.classList.contains("light"))
+      setIsDark(!document.documentElement.classList.contains("light")),
     );
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
     return () => observer.disconnect();
   }, []);
 
@@ -265,16 +268,21 @@ export function WorldMap() {
     <div className="page-container py-8 min-h-screen">
       <div className="mb-8 pt-8">
         <div className="border-b border-border pb-3 mb-4">
-          <span className="text-[10px] uppercase tracking-[0.2em] text-accent font-medium">Cartografía</span>
-          <h1 className="font-serif text-3xl text-text mt-1">Mapa de Videojuegos</h1>
+          <span className="text-[10px] uppercase tracking-[0.2em] text-accent font-medium">
+            Cartografía
+          </span>
+          <h1 className="font-serif text-3xl text-text mt-1">
+            Mapa de Videojuegos
+          </h1>
         </div>
         <p className="text-text-secondary max-w-2xl leading-relaxed">
-          Explora el mundo y descubre los videojuegos desarrollados en cada país.
+          Explora el mundo y descubre los videojuegos desarrollados en cada
+          país.
         </p>
       </div>
 
       <div
-        className="border border-border rounded-xl overflow-hidden h-[600px] relative"
+        className="border border-border rounded-xl overflow-hidden h-150 relative"
         style={{ background: isDark ? "#171614" : "#f2efe9" }}
       >
         <ComposableMap
@@ -291,8 +299,12 @@ export function WorldMap() {
                   );
 
                   const fill = hasGames
-                    ? (isDark ? "#7a2e1e" : "#b5432a")
-                    : (isDark ? "#2e2b27" : "#d4cfc6");
+                    ? isDark
+                      ? "#7a2e1e"
+                      : "#b5432a"
+                    : isDark
+                      ? "#2e2b27"
+                      : "#d4cfc6";
                   const stroke = isDark ? "#3d3833" : "#c0b9b0";
                   const hoverFill = isDark ? "#b5432a" : "#8f2d1a";
                   const hoverStroke = isDark ? "#9a3822" : "#72231a";
@@ -303,9 +315,25 @@ export function WorldMap() {
                       geography={geo}
                       onClick={() => handleCountryClick(geo)}
                       style={{
-                        default: { fill, stroke, strokeWidth: 0.5, outline: "none" },
-                        hover:   { fill: hoverFill, stroke: hoverStroke, strokeWidth: 0.75, outline: "none", cursor: "pointer" },
-                        pressed: { fill: hoverStroke, stroke: hoverStroke, strokeWidth: 0.75, outline: "none" },
+                        default: {
+                          fill,
+                          stroke,
+                          strokeWidth: 0.5,
+                          outline: "none",
+                        },
+                        hover: {
+                          fill: hoverFill,
+                          stroke: hoverStroke,
+                          strokeWidth: 0.75,
+                          outline: "none",
+                          cursor: "pointer",
+                        },
+                        pressed: {
+                          fill: hoverStroke,
+                          stroke: hoverStroke,
+                          strokeWidth: 0.75,
+                          outline: "none",
+                        },
                       }}
                     />
                   );
@@ -340,7 +368,7 @@ export function WorldMap() {
             </div>
 
             {/* Content */}
-            <div className="p-6 flex-grow">
+            <div className="p-6 grow">
               {isAdmin && !isAddMode && (
                 <button
                   onClick={() => {
@@ -418,7 +446,7 @@ export function WorldMap() {
                     </label>
                     <textarea
                       required
-                      className="w-full px-3 py-2 bg-bg border border-border rounded-md text-text focus:border-accent outline-none min-h-[100px]"
+                      className="w-full px-3 py-2 bg-bg border border-border rounded-md text-text focus:border-accent outline-none min-h-25"
                       value={formData.description}
                       onChange={(e) =>
                         setFormData({
